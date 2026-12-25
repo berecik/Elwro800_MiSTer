@@ -2,7 +2,7 @@
 # dysk.py WZOR.dsk KATALOG WYNIK.dsk: robi dysk CP/J (80 sciezek, 2 strony, 9x512) z plikow w katalogu.
 # Uklad i sciezki systemowe pochodza ze WZORu (jego pliki NIE sa kopiowane), wiec dysk z systemowego wzoru takze startuje.
 import os,re,sys
-B=2048; WPISY=128; SYS=2
+B=2048; WPISY=256; SYS=2
 def uloz(kat):
     W=[]
     for n in sorted(os.listdir(kat)):

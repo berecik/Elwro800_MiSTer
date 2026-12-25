@@ -24,7 +24,7 @@ def wpisy(img,ile):
 for ukl in('na przemian','strona 0 potem 1'):
     R=T if ukl=='na przemian' else T[0::2]+T[1::2]
     for off in range(0,9):
-        img=b''.join(R[off:]); W=wpisy(img,4096)
+        img=b''.join(R[off:]); W=wpisy(img,8192)
         if W and(best is None or len(W)>len(best[3])): best=(ukl,off,img,W)
 if not best: sys.exit('nie znalazlem katalogu')
 ukl,off,img,W=best; print('uklad:',ukl,'sciezki systemowe:',off,'wpisow:',len(W)); P={}
