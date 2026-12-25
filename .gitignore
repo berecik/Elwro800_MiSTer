@@ -1,0 +1,18 @@
+# cudze repozytoria i materialy zrodlowe zostaja poza repozytorium
+/zrodla/
+/roms/
+/dyski/
+/wydania/*.rbf
+db/
+incremental_db/
+output_files/
+sim/obj_dir/
+build_id.v
+sim/obj_mapa/
+sim/gen/
+sim/rtl
+output_files/
+sim/obj_slad/
+wydania/
+jtag.cdf
+build_id.v

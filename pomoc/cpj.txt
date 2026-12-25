@@ -1,0 +1,28 @@
+{4}Polecenia CP/J 2.23{0}                                                   {5}F1 zamyka pomoc
+
+{1}Wbudowane{0}                                   {1}Pliki i dyski{0}
+DIR [maska]     lista plików, np. DIR *.COM PIP CEL=ŹRÓDŁO kopiuje: PIP B:=A:*.C
+TYPE PLIK       wyświetla tekst             STAT           wolne miejsce na dysku
+ERA PLIK        usuwa plik                  XDIR           poszerzony katalog dysku
+REN NOWA=STARA  zmienia nazwę               FK             menedżer plików FILEKIT
+SAVE N PLIK     zapisuje N stron pamięci    DISKCOPY       kopiuje całą dyskietkę
+USER N          zmienia obszar (0-15)       FORMAT         formatuje, {3}kasuje dyskietkę{0}
+C:  A:          zmienia bieżący dysk        CHKDSK         sprawdza dyskietkę
+
+{1}Programowanie{0}                               {1}System i ekran{0}
+EDJ PLIK        edytor tekstu               MODE 0         ekran 32 znaki w wierszu
+PASCAL          język Pascal                COLOR          kolory ekranu
+BASIC           BASIC z obsługą dysków      PRINTER        wybór drukarki
+MAC PLIK        makroasembler               SUBMIT PLIK    wykonuje plik .SUB
+LOAD PLIK       zamienia .HEX na .COM       AUTOEXEC.BAT   wykonywane po starcie
+SID, ZSID       debugger 8080 i Z80         JUMP, REM      skok i komentarz w AUTOEXEC
+DUMP PLIK       podgląd szesnastkowy        RSX.HLP        opis rozszerzeń systemu
+
+{1}Sieć JUNET{0}                                  {1}Klawisze{0}
+JUNET           uruchamia sieć              Ctrl+C         powrót do systemu
+NUM             numer komputera w sieci     Ctrl+S         zatrzymuje i wznawia wydruk
+MESS            wysyła komunikat            Ctrl+P         włącza i wyłącza drukarkę
+                                            prawy Alt+lit. polskie litery (IBM PC)
+
+{1}Maski:{0} * dowolny ciąg, ? jeden znak    {1}Dyski:{0} A: B: sieciowe, C: D: w tym komputerze
+{5}U nauczyciela (numer 2 w sieci) dyskietka jest widoczna także jako A:

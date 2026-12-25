@@ -1,0 +1,36 @@
+# Elwro 800 Junior dla MiSTer FPGA
+
+Rdzeń odtwarzający polski komputer szkolny Elwro 800 Junior: tryb Spectrum (BASIC), system CP/J
+i sieć JUNET, przez którą widać wybrane katalogi z karty SD.
+
+Stan (2026-12-25): rdzeń działa na MiSTerze: BASIC, klawiatura, stacja dysków, CP/J 2.23 z dysku nauczyciela (`DIR`).
+Zapis na dysk sprawdzony (PIP). Klawiatura, pomoc i oba joysticki sprawdzone na MiSTerze,
+dźwięk na razie w symulacji. Nie ma jeszcze: taśmy i sieci JUNET. Dalszy plan: [docs/PLAN.md](docs/PLAN.md).
+
+**Start CP/J:** wybierz obraz DSK w menu, potem naciśnij Ctrl, Alt+6 (na ekranie pojawi się `CP/J`) i Enter.
+Numer w sieci zostaw na 2 (nauczyciel): z innym numerem CP/J czeka na sieć, której jeszcze nie ma.
+
+**Budowanie:** `narzedzia/kompiluj.sh` (około 10 minut). 
+
+**ROM-y:** nie ma ich w tym repozytorium. Złącz BAS0, BAS1 i BOOT (po 8 KB, w tej kolejności) w plik
+`games/Elwro800/boot.rom`, sumy MD5 są w [README.md](README.md).
+
+**Klawiatura** (menu rdzenia: `Klawiatura`):
+- *IBM PC (programisty)*, domyślna: klawisz daje znak, który jest na nim napisany; prawy Alt + litera = polska litera.
+- *Oryginalna (maszynistki)*: klawisze według położenia w Elwro; polskie litery także na bloku numerycznym
+  (0-8: Ę Ó Ś Ł Ź Ń Ą Ć Ż), prawy Shift = SYMBOL SHIFT.
+- W obu układach: lewy Alt = SYMBOL SHIFT (ALT), Ctrl = CTRL, Home = DIR; w BASIC-u F2 = EDIT, F3/F4 = TRUE/INV VIDEO,
+  F9 = GRAPHICS.
+- **F1** pokazuje i chowa przezroczystą pomoc: klawiaturę BASIC-a albo polecenia CP/J, zależnie od trybu pracy.
+
+**Joysticki:** pierwszy domyślnie Kempston, drugi Sinclair 6-0; w menu także Sinclair 1-5 i kursory.
+
+| Katalog | Zawartość |
+|---|---|
+| `docs/` | plan, opis sprzętu, opis sieci JUNET |
+| `rtl/` | kod rdzenia (SystemVerilog) |
+| `sim/` | symulacja w C++ (Verilator) i testy |
+| `pomoc/` | tekst pomocy CP/J (F1) i czcionka 4x6 (domena publiczna) |
+| `narzedzia/` | `pomoc.py` (ekrany pomocy), `prom.py` (PROM-y), `cpj.py` (pliki z dysku CP/J), `img2dsk.py` (IMG na DSK) |
+| `releases/` | gotowy rdzeń (`.rbf`) |
+
