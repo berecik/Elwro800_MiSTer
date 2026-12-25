@@ -18,7 +18,7 @@
 | 8251A synchroniczny, most JUNET | nowe |
 | `junetd` i testy | nowe, C++ |
 
-Całość na licencji GPL, bo korzysta z kodu GPL. Schematy codepainters i konkotgit nie mają podanej licencji:
+Całość na licencji GPL 3.0, bo taśma i `sys/hps_io.sv` są na GPL 3.0 lub nowszej. Schematy codepainters i konkotgit nie mają podanej licencji:
 służą tylko do czytania.
 
 ## Etapy
@@ -30,7 +30,7 @@ Każdy etap kończy się sprawdzeniem. Bez niego nie ma następnego.
 | 0 | Wzorzec: uruchomić CP/J w MAME lub znaleźć przyczynę; ustalić z schematu szybkość zegara sieci | jest obraz działającego CP/J i zapis pracy portów. **Gotowe** (sieć: 54,7 kbit/s) |
 | 1 | Symulacja: Z80, pamięć, porty, obraz | ekran startowy z ROM-u taki sam jak w MAME. **Gotowe** |
 | 2 | Pierwszy rdzeń na MiSTerze: obraz, klawiatura z polskimi literami, dźwięk, joystick | można pisać i uruchomić program w BASIC-u. **Działa** na MiSTerze; dźwięk sprawdzony tylko w symulacji. Klawiatura IBM PC i oryginalna, pomoc pod F1 |
-| 3 | Taśma TAP/TZX i zgodność ze Spectrum | działa 10 wybranych gier; różnice opisane |
+| 3 | Taśma TAP/TZX i zgodność ze Spectrum | działa 10 wybranych gier; różnice opisane. **Częściowo**: TAP (szybko i zwykle) i TZX wczytują się na MiSTerze (taśma testowa, Jet Set Willy); z dysku startuje 13 z 14 sprawdzonych programów |
 | 4 | Stacja dysków (DSK, IMG) i CP/J | system startuje z dysku, Turbo Pascal zapisuje i czyta plik. **Częściowo**: start, odczyt i zapis (PIP) działają; Turbo Pascal niesprawdzony |
 | 5 | JUNET, odczyt: 8251A, most, `junetd` | Junior bez dyskietki wczytuje CP/J z sieci i kopiuje plik z karty SD |
 | 6 | JUNET, zapis i programy Spectrum z TAP | zapisany plik zgadza się co do bajtu; gra startuje z katalogu sieciowego |
@@ -46,10 +46,10 @@ Każdy etap kończy się sprawdzeniem. Bez niego nie ma następnego.
 
 ## Budowanie
 
-- Kompilacja: obraz dockera `theypsilon/quartus-lite-c5:17.0.2`. Ten rdzeń kompiluje się około 10 minut. Dlatego większość pracy odbywa się w symulacji.
-- Symulacja: `verilator` 5.x.
+- Kompilacja: obraz dockera `theypsilon/quartus-lite-c5:17.0.2` (już na paul). Ten rdzeń kompiluje się około 10 minut. Dlatego większość pracy odbywa się w symulacji.
+- Symulacja: `verilator` (jest na paul).
 
 ## Do decyzji
 
 1. Nazwa rdzenia i katalogu gier: proponuję `Elwro800`.
-2. Repozytorium na GitHubie: publiczne, bez ROM-ów i dysków.
+2. Repozytorium na GitHubie: prywatne. Zawiera ROM-y i dysk, więc przed upublicznieniem trzeba sprawdzić prawa do nich (`roms/README.md`).

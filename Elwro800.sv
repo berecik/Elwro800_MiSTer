@@ -11,7 +11,7 @@ assign {SDRAM_DQ, SDRAM_A, SDRAM_BA, SDRAM_CLK, SDRAM_CKE, SDRAM_DQML, SDRAM_DQM
 assign {DDRAM_CLK, DDRAM_BURSTCNT, DDRAM_ADDR, DDRAM_DIN, DDRAM_BE, DDRAM_RD, DDRAM_WE} = '0;
 assign {VGA_F1, VGA_SCALER, VGA_DISABLE, HDMI_FREEZE, HDMI_BLACKOUT, HDMI_BOB_DEINT} = '0;
 assign {LED_DISK, LED_POWER, BUTTONS} = '0;
-assign LED_USER = ioctl_download | (|silniki);
+assign LED_USER = ioctl_download | (|silniki) | tas_gra;
 
 `include "build_id.v"
 localparam CONF_STR = {
@@ -19,6 +19,13 @@ localparam CONF_STR = {
 	"-;",
 	"S0,DSK,Dyskietka w stacji 1;",
 	"S1,DSK,Dyskietka w stacji 2;",
+	"-;",
+	"F1,TAPTZX,Wczytaj tasme;",
+	"T[17],Tasma: start/stop;",
+	"T[18],Tasma: poprzedni blok;",
+	"T[19],Tasma: nastepny blok;",
+	"O[16],Szybkie wczytywanie TAP,Tak,Nie;",
+	"O[15],Dzwiek tasmy,Tak,Nie;",
 	"-;",
 	"F0,ROM,Wczytaj ROM;",
 	"-;",
@@ -35,9 +42,11 @@ localparam CONF_STR = {
 	"J1,Strzal;",
 	"jn,A;",
 	"jp,B;",
+	"I,Plik tasmy za duzy (limit 256 KB);",
 	"V,v",`BUILD_DATE
 };
 
+wire         tas_gra, tas_dzwiek, tas_za_duza;
 wire         clk_sys, zegar_ok, forced_scandoubler, ioctl_download, ioctl_wr;
 wire   [1:0] buttons;
 wire [127:0] status;
@@ -58,7 +67,7 @@ wire   [7:0] sd_buff_dout, sd_buff_din;
 hps_io #(.CONF_STR(CONF_STR), .VDNUM(2)) hps_io
 (
 	.clk_sys(clk_sys), .HPS_BUS(HPS_BUS), .EXT_BUS(), .gamma_bus(gamma_bus),
-	.forced_scandoubler(forced_scandoubler), .buttons(buttons), .status(status), .status_menumask(16'd0),
+	.forced_scandoubler(forced_scandoubler), .buttons(buttons), .status(status), .status_menumask(16'd0), .info_req(tas_za_duza), .info(8'd1),
 	.ioctl_download(ioctl_download), .ioctl_wr(ioctl_wr), .ioctl_index(ioctl_index), .ioctl_addr(ioctl_addr), .ioctl_dout(ioctl_dout), .ioctl_wait(1'b0),
 	.img_mounted(img_mounted), .img_readonly(img_readonly), .img_size(img_size),
 	.sd_lba('{sd_lba, sd_lba}), .sd_blk_cnt('{6'd0, 6'd0}), .sd_rd(sd_rd), .sd_wr(sd_wr), .sd_ack(sd_ack),
@@ -75,6 +84,7 @@ wire ce_cpu_p = dz == 4;
 wire ce_cpu_n = dz == 12;
 
 wire rom = ioctl_download && !ioctl_index[5:0];
+wire tas = ioctl_index[5:0] == 1;                            // [7:6]: 0 = TAP, 1 = TZX
 wire reset = RESET | status[0] | buttons[1] | rom | ~zegar_ok;
 
 wire [7:0] r, g, b;
@@ -84,7 +94,10 @@ elwro800 elwro
 	.clk(clk_sys), .reset(reset), .ce_pix(ce_pix), .ce_cpu_p(ce_cpu_p), .ce_cpu_n(ce_cpu_n),
 	.rom_we(rom & ioctl_wr & !ioctl_addr[26:15]), .rom_adr(ioctl_addr[14:0]), .rom_dane(ioctl_dout),
 	.ps2_key(ps2_key), .joy1(joystick_0[4:0]), .joy2(joystick_1[4:0]), .tryb1(status[11:10]), .tryb2(status[13:12] + 2'd1),
-	.klaw_oryg(status[14]), .numer(status[9:6] == 0 ? 6'd2 : status[9:6] == 1 ? 6'd1 : {2'd0, status[9:6]} + 6'd1), .ear(1'b0),
+	.klaw_oryg(status[14]), .numer(status[9:6] == 0 ? 6'd2 : status[9:6] == 1 ? 6'd1 : {2'd0, status[9:6]} + 6'd1),
+	.tas_lad(ioctl_download & tas), .tas_we(ioctl_wr & tas), .tas_tzx(ioctl_index[6]), .tas_adr(ioctl_addr[24:0]), .tas_dane(ioctl_dout),
+	.tas_start(status[17]), .tas_wstecz(status[18]), .tas_dalej(status[19]), .tas_szybko(~status[16]),
+	.tas_gra(tas_gra), .tas_dzwiek(tas_dzwiek), .tas_za_duza(tas_za_duza),
 	.img_mounted(img_mounted), .img_wp(img_readonly), .img_size(img_size[31:0]), .sd_lba(sd_lba), .sd_rd(sd_rd), .sd_wr(sd_wr), .sd_ack(|sd_ack),
 	.sd_buff_addr(sd_buff_addr[8:0]), .sd_buff_dout(sd_buff_dout), .sd_buff_din(sd_buff_din), .sd_buff_wr(sd_buff_wr), .silniki(silniki),
 	.r(r), .g(g), .b(b), .hblank(hblank), .vblank(vblank), .hsync(hsync), .vsync(vsync), .glosnik(glosnik), .mic(mic)
@@ -92,7 +105,7 @@ elwro800 elwro
 
 assign AUDIO_S = 0;
 assign AUDIO_MIX = 0;
-assign AUDIO_L = {1'b0, glosnik, 1'b0, mic, 12'd0};     // brzeczyk; magnetofon cztery razy ciszej
+assign AUDIO_L = {1'b0, glosnik, 1'b0, mic, tas_dzwiek & ~status[15], 11'd0};     // brzeczyk; MIC 1/4, tasma 1/8 glosnosci
 assign AUDIO_R = AUDIO_L;
 
 wire [1:0] ar = status[122:121];

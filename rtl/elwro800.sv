@@ -12,7 +12,13 @@ module elwro800
 	input       [1:0] tryb1, tryb2,       // 0 Kempston, 1 Sinclair 6-0, 2 Sinclair 1-5, 3 kursory 5-8 i 0
 	input             klaw_oryg,          // uklad klawiatury: 0 = IBM PC, 1 = oryginalny
 	input       [5:0] numer,              // numer w sieci JUNET
-	input             ear,
+	// magnetofon: plik TAP lub TZX
+	input             tas_lad, tas_we, tas_tzx,           // wczytywanie pliku, zapis bajtu, rodzaj
+	input      [24:0] tas_adr,
+	input       [7:0] tas_dane,
+	input             tas_start, tas_wstecz, tas_dalej,   // zbocze: start/stop, poprzedni i nastepny blok
+	input             tas_szybko,                         // szybkie wczytywanie TAP przez procedure z ROM-u
+	output            tas_gra, tas_dzwiek, tas_za_duza,
 	// stacje dyskow
 	input       [1:0] img_mounted,
 	input             img_wp,
@@ -40,7 +46,7 @@ T80pa cpu
 	.WAIT_n(1'b1), .INT_n(int_n), .NMI_n(1'b1), .BUSRQ_n(1'b1),
 	.M1_n(m1_n), .MREQ_n(mreq_n), .IORQ_n(iorq_n), .RD_n(rd_n), .WR_n(wr_n), .RFSH_n(rfsh_n),
 	.HALT_n(), .BUSAK_n(), .OUT0(1'b0), .A(a), .DI(cpu_di), .DO(cpu_do),
-	.REG(), .DIRSet(1'b0), .DIR(212'd0)
+	.REG(rej), .DIRSet(1'b0), .DIR(212'd0)
 );
 
 // port F7: LS175
@@ -57,6 +63,19 @@ wire [15:0] v_adr;
 pamiec2p #(16) mem_ram(.clk, .a_adr(a), .a_we_dane(cpu_do), .a_we(ram & ~mreq_n & ~wr_n), .a_dane(ram_do), .b_adr(v_adr), .b_dane(v_dane));
 wire [7:0] nic;
 pamiec2p #(15) mem_rom(.clk, .a_adr(rom_adr), .a_we_dane(rom_dane), .a_we(rom_we), .a_dane(nic), .b_adr({rom_boot, rom_bas1, a[12:0]}), .b_dane(rom_do));
+
+// magnetofon: procedura LOAD w BAS0 (04C2-0604) jest taka sama jak w ZX Spectrum
+wire [211:0] rej;
+wire         ear, tas_en;
+wire   [7:0] tas_do;
+tasma tasma
+(
+	.clk, .ce(ce_cpu_p), .reset, .lad(tas_lad), .we(tas_we), .tzx(tas_tzx), .adr(tas_adr), .dane(tas_dane),
+	.start(tas_start), .wstecz(tas_wstecz), .dalej(tas_dalej), .szybko(tas_szybko),
+	.a, .m1(~m1_n & ~mreq_n), .fe_rd(p_fe & ~iorq_n & ~rd_n), .rej_b(rej[95:88]), .naglowek(rej[111:96] == 16'h11 && !rej[7:0]),
+	.rom(~boot & ~(relok & f7q1)),
+	.do_en(tas_en), .do_cpu(tas_do), .ear, .dzwiek(tas_dzwiek), .gra(tas_gra), .za_duza(tas_za_duza)
+);
 
 wire [7:0] klaw;
 wire       pomoc_wl;
@@ -81,7 +100,7 @@ always @* begin
 		else if (p_fdc)  cpu_di = fdc_do;
 		else if (p_8251) cpu_di = a[0] ? 8'h85 : 8'h00;     // siec pusta: nadajnik wolny, BUSY nieaktywne
 	end
-	else if (!mreq_n)    cpu_di = (relok && f7q1 && !boot && !m1_n && a == 16'h0066) ? 8'hDF : ram ? ram_do : rom_do;
+	else if (!mreq_n)    cpu_di = (relok && f7q1 && !boot && !m1_n && a == 16'h0066) ? 8'hDF : tas_en ? tas_do : ram ? ram_do : rom_do;
 end
 
 // port F1: 0-1 silniki, 2 TC, 3 praca (0 = reset kontrolera)

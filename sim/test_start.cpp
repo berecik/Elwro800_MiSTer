@@ -1,6 +1,6 @@
 // test_start: uruchamia rdzen z oryginalnym ROM-em, zapisuje obraz 256x192 jako PPM.
 // Uzycie: test_start boot.rom wynik.ppm klatki [tekst]   ('tekst' = klawisze: a-z 0-9 spacja, | = Enter, ^ = Ctrl, @ = lewy Alt+nastepny, ~ = Shift+nastepny, ? = F1; uklad IBM PC)
-// Zmienne: DYSKA, DYSKB, NUMER, JOY1, JOY2, TRYB1, TRYB2 (joystick wcisniety od klatki JOYOD). Podaje tez okres dzwieku.
+// Zmienne: DYSKA, DYSKB, NUMER, JOY1, JOY2, TRYB1, TRYB2 (joystick wcisniety od klatki JOYOD). TASMA = plik .tap/.tzx, SZYBKO=1. Podaje tez okres dzwieku i ruch tasmy.
 #include "Velwro800.h"
 #include "verilated.h"
 #include <cstdio>
@@ -36,7 +36,7 @@ static void klawisz(int k, bool w) { t->ps2_key = ((t->ps2_key ^ 0x400) & 0x400)
 static int liczba(const char *n) { const char *p = getenv(n); return p ? atoi(p) : 0; }
 int main(int argc, char **argv) {
     if (argc < 4) return 2;
-    t = new Velwro800; t->reset = 1; t->ear = 0; t->numer = getenv("NUMER") ? atoi(getenv("NUMER")) : 0; t->klaw_oryg = liczba("ORYG"); t->joy1 = t->joy2 = 0; t->tryb1 = liczba("TRYB1"); t->tryb2 = liczba("TRYB2"); t->ps2_key = 0; t->rom_we = 0;
+    t = new Velwro800; t->reset = 1; t->numer = getenv("NUMER") ? atoi(getenv("NUMER")) : 0; t->klaw_oryg = liczba("ORYG"); t->joy1 = t->joy2 = 0; t->tryb1 = liczba("TRYB1"); t->tryb2 = liczba("TRYB2"); t->ps2_key = 0; t->rom_we = 0;
     FILE *f = fopen(argv[1], "rb"); if (!f) return 2;
     int c; for (int i = 0; (c = fgetc(f)) != EOF; i++) { t->rom_adr = i; t->rom_dane = c; t->rom_we = 1; takt(); }
     fclose(f); t->rom_we = 0; for (int i = 0; i < 64; i++) takt();
@@ -44,15 +44,22 @@ int main(int argc, char **argv) {
     for (int d = 0; d < 2; d++) { char n[8]; snprintf(n, 8, "DYSK%c", 'A' + d); const char *p = getenv(n); if (!p) continue;
         FILE *g = fopen(p, "rb"); if (!g) return 2; while ((c = fgetc(g)) != EOF) dysk[d].push_back(c); fclose(g);
         t->img_size = dysk[d].size(); t->img_wp = 0; t->img_mounted = 1 << d; for (int i = 0; i < 8; i++) takt(); t->img_mounted = 0; for (int i = 0; i < 8; i++) takt(); }
+    t->tas_szybko = liczba("SZYBKO"); t->tas_start = t->tas_wstecz = t->tas_dalej = t->tas_lad = t->tas_we = 0;
+    if (const char *p = getenv("TASMA")) {   // plik .tap lub .tzx
+        FILE *g = fopen(p, "rb"); if (!g) return 2; t->tas_tzx = std::string(p).find(".tzx") != std::string::npos; t->tas_lad = 1; t->tas_adr = 0; takt();
+        while ((c = fgetc(g)) != EOF) { t->tas_dane = c; t->tas_we = 1; takt(); t->tas_we = 0; t->tas_adr = t->tas_adr + 1; takt(); }
+        t->tas_lad = 0; takt(); fclose(g); if (t->tas_za_duza) printf("tasma za duza\n"); }
     struct Z { int kl, k; bool w; }; std::vector<Z> plan; int ile = atoi(argv[3]);
     if (argc > 4) { int n = 190; int sym = 0;
         for (char ch : std::string(argv[4])) { if (ch == '@' || ch == '~') { sym = ch == '@' ? 0x11 : 0x12; plan.push_back({n, sym, true}); n += 4; continue; }
             plan.push_back({n, kod(ch), true}); plan.push_back({n + 6, kod(ch), false}); n += 12; if (ch == '|') n += 60; if (sym) { plan.push_back({n, sym, false}); n += 6; sym = 0; } } }
     std::vector<unsigned char> o; size_t p = 0; bool vs = false;
+    bool gra = false;
     bool gl = false; unsigned long pier = 0, ost = 0, zbocza = 0; int jod = liczba("JOYOD");
     for (int kl = 0; kl < ile; ) {
         takt();
         if (t->glosnik && !gl && kl > 200) { if (tik - ost > 140000) { if (zbocza > 20) printf("dzwiek %.2f Hz, %lu okresow\n", zbocza * 14e6 / (ost - pier), zbocza); pier = tik; zbocza = 0; } else zbocza++; ost = tik; }
+        if (t->tas_gra != gra) { gra = t->tas_gra; printf("klatka %d: tasma %s\n", kl, gra ? "gra" : "stoi"); fflush(stdout); }
         gl = t->glosnik; if (tik & 1) continue;
         // punkty kompletnego obrazu (bez wygaszania) z ostatniej klatki
         if (!t->hblank && !t->vblank) { o.push_back(t->r); o.push_back(t->g); o.push_back(t->b); }
