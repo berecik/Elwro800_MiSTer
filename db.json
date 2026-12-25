@@ -1,0 +1,20 @@
+{
+ "v": 1,
+ "db_id": "berecik/Elwro800_MiSTer",
+ "timestamp": 1798239657,
+ "files": {
+  "_Computer/Elwro800_20261225.rbf": {
+   "hash": "6abe20a2cf0e6809711726601fae920b",
+   "size": 2920808,
+   "url": "https://raw.githubusercontent.com/berecik/Elwro800_MiSTer/main/releases/Elwro800_20261225.rbf",
+   "tangle": [
+    "elwro800_core"
+   ]
+  }
+ },
+ "folders": {
+  "_Computer": {},
+  "games": {},
+  "games/Elwro800": {}
+ }
+}

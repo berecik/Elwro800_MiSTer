@@ -12,6 +12,9 @@ Numer w sieci zostaw na 2 (nauczyciel): z innym numerem CP/J czeka na sieć, kt�
 
 **Budowanie:** `narzedzia/kompiluj.sh` (około 10 minut). 
 
+**Instalacja i aktualizacje:** skopiuj [downloader_Elwro800_MiSTer.ini](downloader_Elwro800_MiSTer.ini) do głównego katalogu
+karty SD i uruchom `downloader` albo `update_all`.
+
 **ROM-y:** nie ma ich w tym repozytorium. Złącz BAS0, BAS1 i BOOT (po 8 KB, w tej kolejności) w plik
 `games/Elwro800/boot.rom`, sumy MD5 są w [README.md](README.md).
 

@@ -18,7 +18,9 @@ compatible BASIC, and the CP/J disk system (a CP/M 2.2 relative).
 
 ## Installation
 
-1. Copy `releases/Elwro800_*.rbf` to `_Computer`.
+1. Copy [downloader_Elwro800_MiSTer.ini](downloader_Elwro800_MiSTer.ini) to the root of the SD card and run `downloader` or
+   `update_all`: they install the core and later keep it up to date. Or copy the newest `releases/Elwro800_*.rbf` to
+   `_Computer` yourself.
 2. The ROMs are not included. Join three 8 KB ROMs in this order into `games/Elwro800/boot.rom` (24,576 bytes):
 
 | Part | MD5 |
