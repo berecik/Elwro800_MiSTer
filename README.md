@@ -21,17 +21,17 @@ compatible BASIC, and the CP/J disk system (a CP/M 2.2 relative).
 1. Copy [downloader_Elwro800_MiSTer.ini](downloader_Elwro800_MiSTer.ini) to the root of the SD card and run `downloader` or
    `update_all`: they install the core and later keep it up to date. Or copy the newest `releases/Elwro800_*.rbf` to
    `_Computer` yourself.
-2. The ROMs are not included. Join three 8 KB ROMs in this order into `games/Elwro800/boot.rom` (24,576 bytes):
+2. The ROMs are not included. Run `get_elwro800_roms` once from the MiSTer Scripts menu (the updater installs it; otherwise
+   copy [get_elwro800_roms.sh](get_elwro800_roms.sh) to `Scripts`). It downloads the ROMs published by the
+   [codepainters/e800j](https://github.com/codepainters/e800j) project, checks them and builds `games/Elwro800/boot.rom`.
+
+To build it by hand, join three 8 KB ROMs in this order (`cat bas0 bas1 boot > boot.rom`, 24,576 bytes):
 
 | Part | MD5 |
 |---|---|
 | BAS0 | `9aca06425387314abdf63bf5b3a32e75` |
 | BAS1 | `de9cddc5dce922109f96b44fea680ce2` |
-| BOOT | `a5e10e0991f9015f9471ddb28025595e` |
-
-```
-cat bas0 bas1 boot > boot.rom
-```
+| BOOT | `fc7f9f4c0370315baa5d05172c26ded2`, or `a5e10e0991f9015f9471ddb28025595e` (shorter floppy delays) |
 
 ## Usage
 

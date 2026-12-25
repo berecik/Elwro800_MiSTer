@@ -15,8 +15,9 @@ Numer w sieci zostaw na 2 (nauczyciel): z innym numerem CP/J czeka na sieć, kt�
 **Instalacja i aktualizacje:** skopiuj [downloader_Elwro800_MiSTer.ini](downloader_Elwro800_MiSTer.ini) do głównego katalogu
 karty SD i uruchom `downloader` albo `update_all`.
 
-**ROM-y:** nie ma ich w tym repozytorium. Złącz BAS0, BAS1 i BOOT (po 8 KB, w tej kolejności) w plik
-`games/Elwro800/boot.rom`, sumy MD5 są w [README.md](README.md).
+**ROM-y:** nie ma ich w tym repozytorium. Uruchom raz `get_elwro800_roms` z menu Scripts: skrypt pobiera ROM-y
+opublikowane przez projekt [codepainters/e800j](https://github.com/codepainters/e800j), sprawdza je i tworzy
+`games/Elwro800/boot.rom`. Ręczne złożenie pliku i sumy MD5 opisuje [README.md](README.md).
 
 **Klawiatura** (menu rdzenia: `Klawiatura`):
 - *IBM PC (programisty)*, domyślna: klawisz daje znak, który jest na nim napisany; prawy Alt + litera = polska litera.

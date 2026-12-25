@@ -1,7 +1,7 @@
 {
  "v": 1,
  "db_id": "berecik/Elwro800_MiSTer",
- "timestamp": 1798239657,
+ "timestamp": 1798239914,
  "files": {
   "_Computer/Elwro800_20261225.rbf": {
    "hash": "6abe20a2cf0e6809711726601fae920b",
@@ -10,10 +10,16 @@
    "tangle": [
     "elwro800_core"
    ]
+  },
+  "Scripts/get_elwro800_roms.sh": {
+   "hash": "a9ce94069a1d4710d1833fe0a6a16b83",
+   "size": 1464,
+   "url": "https://raw.githubusercontent.com/berecik/Elwro800_MiSTer/main/get_elwro800_roms.sh"
   }
  },
  "folders": {
   "_Computer": {},
+  "Scripts": {},
   "games": {},
   "games/Elwro800": {}
  }
