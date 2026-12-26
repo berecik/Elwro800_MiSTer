@@ -1,7 +1,7 @@
 {
  "v": 1,
  "db_id": "berecik/Elwro800_MiSTer",
- "timestamp": 1798289204,
+ "timestamp": 1798294724,
  "files": {
   "_Computer/Elwro800_20261229.rbf": {
    "hash": "3bf5b4ed7e014dd97cbe17cc6ef9ce44",
@@ -17,8 +17,8 @@
    "url": "https://raw.githubusercontent.com/berecik/Elwro800_MiSTer/main/get_elwro800_roms.sh"
   },
   "Scripts/elwro800_network.sh": {
-   "hash": "4e009ca821565b3c86f8ece86e568948",
-   "size": 4642,
+   "hash": "42ba3c70e7e38d8bcec45fc875e344c1",
+   "size": 4772,
    "url": "https://raw.githubusercontent.com/berecik/Elwro800_MiSTer/main/elwro800_network.sh"
   }
  },

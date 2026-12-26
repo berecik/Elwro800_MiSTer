@@ -20,11 +20,17 @@ Ponowne uruchomienie skryptu aktualizuje program. Aby wyłączyć sieć, usuń z
 | CP/J 2.23 | działa | brak |
 | CP/J 2.24 | działa z naprawionymi plikami (niżej) | `C:` i `D:` |
 
-Oryginalne GSJ i Pascal mają wpisane na stałe adresy CP/J 2.23, a CP/J 2.24 używał jednej komórki pamięci do dwóch celów. Dlatego w 2.24
-GSJ się zawieszał, a wyjście z Pascala zawieszało komputer. Dysk startowy 2.24 oraz programy `GSJ.COM` i `NOGSJ.COM`, które instaluje
-skrypt, są naprawione i działają w obu wersjach. Na dysku systemowym zostały programy oryginalne, więc tych dwóch z niego nie kopiuj.
-Pascala (`PASCAL.COM`) nie ma w zestawie; własną kopię naprawi `tools/fix_cpj224.py KATALOG_Z_ORYGINALAMI NOWY_KATALOG`.
-`COLOR.COM` i `PRINTER.COM` nadal działają tylko w 2.23.
+Wiele programów CP/J (Pascal, BASIC, COLOR, VEDIT, VCALC, BACKUP i inne) ma wpisane na stałe adresy CP/J 2.23 i zawieszało
+oryginalny system 2.24. Dlatego dysk startowy 2.24 umieszcza dawną tablicę BIOS-u i bajty kolorów pod starymi adresami, a 13 znaków
+czcionki przenosi w inne miejsce. Dzięki temu oryginalne programy działają bez zmian. CP/J 2.24 używał też jednej komórki pamięci do dwóch
+celów, przez co GSJ znikał z pamięci; to również jest poprawione.
+
+`GSJ.COM` i `NOGSJ.COM` szukają ponadto modułu systemu na stałej stronie pamięci, więc skrypt instaluje naprawione kopie, które działają
+w obu wersjach. Na dysku systemowym są oryginały: tych dwóch z niego nie kopiuj. Zmiany opisują `tools/make_network.py`
+i `tools/fix_cpj224.py`.
+
+`PRINTER.COM` działa tylko w 2.23: sieciowa wersja 2.24 nie obsługuje drukarki, a program o tym informuje i kończy pracę.
+`BASIC.COM` wymaga wielkich liter w nazwach plików, np. `SAVE "B:TEST"`.
 
 ## Katalogi
 

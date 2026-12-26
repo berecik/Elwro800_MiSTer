@@ -27,7 +27,7 @@ system CP/J (krewny CP/M 2.2) i szkolna sieć JUNET.
 | Joysticki | tryby Kempston, Sinclair i kursory |
 | Taśmy (TAP, TZX) | wczytują się; zapisu nie ma |
 | JUNET: katalogi z karty SD jako dyski CP/J | działa, odczyt i zapis |
-| Taśmy i migawki ZX Spectrum 48K z karty SD (`SPEC`) | działa; na prawdziwym MiSTerze ruszają prawie wszystkie z 394 sprawdzonych dem |
+| Taśmy i migawki ZX Spectrum 48K z karty SD (`SPEC`) | działa; na prawdziwym MiSTerze ruszają prawie wszystkie z 388 sprawdzonych dem |
 | Brzęczyk i dźwięk taśmy | sprawdzone tylko w symulacji |
 
 Moduł SDRAM nie jest potrzebny.

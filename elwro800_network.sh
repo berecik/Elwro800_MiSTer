@@ -3,16 +3,16 @@
 # and the SPEC command, which starts ZX Spectrum tapes and snapshots. Run it from the MiSTer Scripts menu; run it again to update.
 # The junetd program comes from the core repository, the CP/J system files from berecik/Elwro800_Software (see the legal notice there).
 # Usage: elwro800_network.sh [target directory]
-SOFT="https://raw.githubusercontent.com/berecik/Elwro800_Software/4fe763e740969842fcebd8534e9b4ee23d1cd3e8"
+SOFT="https://raw.githubusercontent.com/berecik/Elwro800_Software/e99d7f049371703702c5920901d367020716ba68"
 CORE="https://raw.githubusercontent.com/berecik/Elwro800_MiSTer/main/junet"
 SFILES="c4892355325a50e1a9385f8407caca1c6fac0e0ce084538bb6993ee40bcd8d72|siec/system223.net|Siec/system223.net
 315385f463284c22f173cca6fff6c8d06c25a7a7fe344f2abb6fee5712c3df17|siec/system224.net|Siec/system224.net
 d15eafb4a15f541dfd4ff6fa06876068de00d2e1eeb6e435d721a0326ebbbf92|dyski/Siec - start CP-J 2.23.dsk|Dyski/Siec - start CP-J 2.23.dsk
-810abc6a8972b77f1a71550d19477e5c26281a680811aea86e69c8a0a913703c|dyski/Siec - start CP-J 2.24.dsk|Dyski/Siec - start CP-J 2.24.dsk
-a0983f7248eec2126f3fafc2761cb7d617f66a42ec7b5b6c96b5e807745997b2|siec/GSJ.COM|Siec/Dysk A/GSJ.COM
+aa8fff57cd76c9d24579839fb2beab13f46b636c88c8135484d30db0df4f7b70|dyski/Siec - start CP-J 2.24.dsk|Dyski/Siec - start CP-J 2.24.dsk
+7fa04c2bb75a537d457dd39af69087d73ab3278b68c48eb244b6f7bf1ae66897|siec/GSJ.COM|Siec/Dysk A/GSJ.COM
 65e42d7e498ef9d410621c9e5893ad5bcaba3b982f4ad09672d6b6416683feba|siec/NOGSJ.COM|Siec/Dysk A/NOGSJ.COM"
 # files of older versions, replaced if nobody has changed them (GSJ graphics hung in CP/J 2.24)
-OLD="b0411602214c9aad60c091f50fb37eb994a3e20b2ea78b1ee433f1e52fb6ae2f 959721c2da5c3d18177df83a511d2573b410b36a19b047fdf49e49e73a488bd6 3475e836ed963bbbd281200dece178b32acc99a8a3be7ce0d256ff78b6486c48"
+OLD="b0411602214c9aad60c091f50fb37eb994a3e20b2ea78b1ee433f1e52fb6ae2f 959721c2da5c3d18177df83a511d2573b410b36a19b047fdf49e49e73a488bd6 3475e836ed963bbbd281200dece178b32acc99a8a3be7ce0d256ff78b6486c48 810abc6a8972b77f1a71550d19477e5c26281a680811aea86e69c8a0a913703c a0983f7248eec2126f3fafc2761cb7d617f66a42ec7b5b6c96b5e807745997b2"
 CFILES="724b6357594a4fca1934721ddf74e53afff0a3549c70b802c3b363acea885a60|bin/junetd|Siec/junetd
 12e4ed1dc3ac4133faf542df45a8d8d6bcd8912bd65828298cc4846b1bc55582|junetd_watcher.sh|Siec/junetd_watcher.sh
 65f6b4c0986be10024a2174e7ee42a209898cbdf38ba0a0834bd13c9d37550ad|bin/SPEC.COM|Siec/Dysk A/SPEC.COM"
