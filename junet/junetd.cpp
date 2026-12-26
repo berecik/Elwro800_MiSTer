@@ -6,6 +6,7 @@
 #include <csignal>
 #include <fcntl.h>
 #include <poll.h>
+#include <sys/file.h>
 #include <termios.h>
 #include <unistd.h>
 static volatile sig_atomic_t quit = 0, startRequest = 0;
@@ -23,6 +24,11 @@ int main(int argc, char **argv) {
 	int f = open(argv[i], O_RDWR | O_NOCTTY);
 	if (f < 0) {
 		perror(argv[i]);
+		return 1;
+	}
+	// two programs on one port would take each other's bytes
+	if (flock(f, LOCK_EX | LOCK_NB)) {
+		fprintf(stderr, "junetd juz dziala na %s\n", argv[i]);
 		return 1;
 	}
 	termios t{};

@@ -15,7 +15,7 @@ compatible BASIC, and the CP/J disk system (a CP/M 2.2 relative).
 | Beeper | pitch checked in simulation only |
 | Tape (TAP/TZX) | loads on real hardware; tape sound and custom loaders not checked yet |
 | JUNET school network | two SD card folders are the CP/J disks A: (read-only) and B: |
-| ZX Spectrum tapes and snapshots from the network (`SPEC`) | they run on real hardware; the `SPEC` command itself checked in simulation only |
+| ZX Spectrum tapes and snapshots from the network (`SPEC`) | works |
 
 ## Installation
 

@@ -9,7 +9,7 @@ SFILES="c4892355325a50e1a9385f8407caca1c6fac0e0ce084538bb6993ee40bcd8d72|siec/sy
 315385f463284c22f173cca6fff6c8d06c25a7a7fe344f2abb6fee5712c3df17|siec/system224.net|Siec/system224.net
 d15eafb4a15f541dfd4ff6fa06876068de00d2e1eeb6e435d721a0326ebbbf92|dyski/Siec - start CP-J 2.23.dsk|Dyski/Siec - start CP-J 2.23.dsk
 b0411602214c9aad60c091f50fb37eb994a3e20b2ea78b1ee433f1e52fb6ae2f|dyski/Siec - start CP-J 2.24.dsk|Dyski/Siec - start CP-J 2.24.dsk"
-CFILES="cd7a6b375695d0568afd56c4d4ac61d72e30b4df5259688fc7bb73490ee03e17|bin/junetd|Siec/junetd
+CFILES="724b6357594a4fca1934721ddf74e53afff0a3549c70b802c3b363acea885a60|bin/junetd|Siec/junetd
 12e4ed1dc3ac4133faf542df45a8d8d6bcd8912bd65828298cc4846b1bc55582|junetd_watcher.sh|Siec/junetd_watcher.sh
 65f6b4c0986be10024a2174e7ee42a209898cbdf38ba0a0834bd13c9d37550ad|bin/SPEC.COM|Siec/Dysk A/SPEC.COM"
 DIR="${1:-/media/fat/games/Elwro800}"
