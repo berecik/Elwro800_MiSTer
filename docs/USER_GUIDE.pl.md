@@ -82,6 +82,7 @@ Na przykład `P`, potem `1/3` i Enter wypisze 0.33333333. Shift+Spacja zatrzymuj
 
 Włóż obraz DSK do stacji 1. Gwiazdka po poleceniu oznacza dysk zamiast taśmy:
 
+    SAVE *"nazwa"       zapisuje program
     LOAD *"nazwa"       wczytuje program (rusza sam, jeśli tak go zapisano)
 
 Zawartość dysku pokazuje polecenie DIR: naciśnij Ctrl, potem lewy Alt+9 i Enter. Gdy program pyta o wysłanie

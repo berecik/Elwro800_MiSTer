@@ -83,6 +83,7 @@ gives letters. For example, `P`, then `1/3`, then Enter prints 0.33333333. Shift
 
 Insert a DSK image in drive 1. A star after the command means the disk instead of the tape:
 
+    SAVE *"name"        save the program
     LOAD *"name"        load a program (it starts if it was saved to start by itself)
 
 The DIR command shows the disk's contents: press Ctrl, then Left Alt+9, then Enter. When a program asks about
