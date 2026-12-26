@@ -1,5 +1,5 @@
 // Elwro 800 Junior: procesor, pamiec, porty. Zegary (ce_*) daje modul nadrzedny.
-module elwro800
+module elwro800 #(parameter UART = 243)
 (
 	input             clk, reset,
 	input             ce_pix,             // 7 MHz
@@ -19,6 +19,9 @@ module elwro800
 	input             tas_start, tas_wstecz, tas_dalej,   // zbocze: start/stop, poprzedni i nastepny blok
 	input             tas_szybko,                         // szybkie wczytywanie TAP przez procedure z ROM-u
 	output            tas_gra, tas_dzwiek, tas_za_duza,
+	// siec JUNET: UART do programu junetd
+	input             siec_rx,
+	output            siec_tx, siec_praca,
 	// stacje dyskow
 	input       [1:0] img_mounted,
 	input             img_wp,
@@ -95,10 +98,10 @@ klawiatura klawiatura(.clk, .reset, .ps2_key, .oryg(klaw_oryg), .cpj(relok), .in
 always @* begin
 	cpu_di = 8'hFF;
 	if (!iorq_n && !rd_n) begin
-		if (p_fe)        cpu_di = nr ? {2'b11, numer} : {klaw[7], ear, klaw[5:0]};
+		if (p_fe)        cpu_di = nr ? {2'b11, ~numer} : {klaw[7], ear, klaw[5:0]};
 		else if (p_8255) cpu_di = (a[1:0] == 3) ? {3'b000, kempston} : 8'h00;
 		else if (p_fdc)  cpu_di = fdc_do;
-		else if (p_8251) cpu_di = a[0] ? 8'h85 : 8'h00;     // siec pusta: nadajnik wolny, BUSY nieaktywne
+		else if (p_8251) cpu_di = siec_do;
 	end
 	else if (!mreq_n)    cpu_di = (relok && f7q1 && !boot && !m1_n && a == 16'h0066) ? 8'hDF : tas_en ? tas_do : ram ? ram_do : rom_do;
 end
@@ -112,6 +115,13 @@ u765 #(20'd3500) fdc
 	.clk_sys(clk), .ce(ce_cpu_p), .reset(reset | ~f1[3]), .ready(2'b11), .motor(f1[1:0]), .available(2'b11), .tc(f1[2]), .fast(1'b1),
 	.a0(a[0]), .nRD(~p_fdc | iorq_n | rd_n), .nWR(~p_fdc | iorq_n | wr_n), .din(cpu_do), .dout(fdc_do),
 	.img_mounted, .img_wp, .img_size, .sd_lba, .sd_rd, .sd_wr, .sd_ack, .sd_buff_addr, .sd_buff_dout, .sd_buff_din, .sd_buff_wr
+);
+
+wire [7:0] siec_do;
+junet #(.UART(UART)) junet
+(
+	.clk, .ce(ce_cpu_p), .reset, .cs(p_8251 & ~iorq_n & m1_n), .rd(~rd_n), .wr(~wr_n), .a0(a[0]), .din(cpu_do), .dout(siec_do),
+	.rxd(siec_rx), .txd(siec_tx), .praca(siec_praca)
 );
 
 reg stary_wr;

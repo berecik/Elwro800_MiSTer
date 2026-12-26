@@ -13,6 +13,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/u765.sv
 set_global_assignment -name VHDL_FILE rtl/tasma/tzxplayer.vhd
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/tasma/tape.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/tasma/tasma.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/junet.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/elwro800.sv
 set_global_assignment -name SDC_FILE Elwro800.sdc
 set_global_assignment -name SYSTEMVERILOG_FILE Elwro800.sv

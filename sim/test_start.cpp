@@ -3,6 +3,8 @@
 // Zmienne: DYSKA, DYSKB, NUMER, JOY1, JOY2, TRYB1, TRYB2 (joystick wcisniety od klatki JOYOD). TASMA = plik .tap/.tzx, SZYBKO=1. Podaje tez okres dzwieku i ruch tasmy.
 #include "Velwro800.h"
 #include "verilated.h"
+#include "verilated_save.h"
+#include "../junet/siec.h"
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -19,9 +21,19 @@ static void karta() {                      // karta SD: jeden bajt na 2 takty
         sdk++; }
     else if (++sdk > 1100) { sdk = -1; t->sd_ack = 0; }
 }
+// UART do junetd: 61 taktow na bit, bez opoznien Linuksa
+static Siec *siec; static std::vector<unsigned char> doMostu; static size_t dmp;
+static void uart() {
+    static int rb = 0, rl, tb = 0, tl; static unsigned rr, tr; if (!siec) { t->siec_rx = 1; return; }
+    if (!rb) { if (!t->siec_tx) { rb = 1; rl = 91; rr = 0; } }
+    else if (--rl == 0) { if (rb <= 8) { rr |= (unsigned)t->siec_tx << (rb - 1); rb++; rl = 61; } else { siec->odbierz(rr); rb = 0; } }
+    if (tb) { if (--tl == 0) { tr >>= 1; tl = 61; tb--; } }
+    if (!tb && dmp < doMostu.size()) { tr = 0x600 | doMostu[dmp++] << 1; tb = 11; tl = 61; }
+    t->siec_rx = tb ? tr & 1 : 1;
+}
 static void takt() {                       // clk = 14 MHz: piksel co 2, procesor co 4
     t->ce_pix = tik & 1; t->ce_cpu_p = (tik & 3) == 1; t->ce_cpu_n = (tik & 3) == 3;
-    karta(); t->clk = 0; t->eval(); t->clk = 1; t->eval(); tik++;
+    karta(); uart(); t->clk = 0; t->eval(); t->clk = 1; t->eval(); tik++;
 }
 static int kod(char c) {
     static const char *z = "abcdefghijklmnopqrstuvwxyz0123456789 |";
@@ -41,6 +53,13 @@ int main(int argc, char **argv) {
     int c; for (int i = 0; (c = fgetc(f)) != EOF; i++) { t->rom_adr = i; t->rom_dane = c; t->rom_we = 1; takt(); }
     fclose(f); t->rom_we = 0; for (int i = 0; i < 64; i++) takt();
     t->reset = 0;
+    // MIGAWKA=plik: stan po starcie (klatka 185); pierwszy raz zapisuje, potem zaczyna od niego
+    const char *mig = getenv("MIGAWKA"); bool zMig = false;
+    if (mig) if (FILE *g = fopen(mig, "rb")) { fclose(g); VerilatedRestore r; r.open(mig); r >> *t; r.close(); zMig = true; tik = 0; t->numer = liczba("NUMER"); t->tryb1 = liczba("TRYB1"); t->tryb2 = liczba("TRYB2"); t->klaw_oryg = liczba("ORYG"); }
+    if (const char *p = getenv("SIEC")) {     // SIEC=katalog dysku A[,katalog dysku B], CCP=plik 1700h bajtow
+        siec = new Siec; siec->slad = true; siec->nadaj = [](const Bajty &b) { doMostu.insert(doMostu.end(), b.begin(), b.end()); };
+        std::string s = p; size_t k = s.find(','); siec->dyski[0] = std::make_unique<Dysk>(s.substr(0, k)); if (k != std::string::npos) siec->dyski[1] = std::make_unique<Dysk>(s.substr(k + 1), true);
+        if (const char *q = getenv("CCP")) siec->ccp = wczytaj(q); }
     for (int d = 0; d < 2; d++) { char n[8]; snprintf(n, 8, "DYSK%c", 'A' + d); const char *p = getenv(n); if (!p) continue;
         FILE *g = fopen(p, "rb"); if (!g) return 2; while ((c = fgetc(g)) != EOF) dysk[d].push_back(c); fclose(g);
         t->img_size = dysk[d].size(); t->img_wp = 0; t->img_mounted = 1 << d; for (int i = 0; i < 8; i++) takt(); t->img_mounted = 0; for (int i = 0; i < 8; i++) takt(); }
@@ -56,7 +75,8 @@ int main(int argc, char **argv) {
     std::vector<unsigned char> o; size_t p = 0; bool vs = false;
     bool gra = false;
     bool gl = false; unsigned long pier = 0, ost = 0, zbocza = 0; int jod = liczba("JOYOD");
-    for (int kl = 0; kl < ile; ) {
+    for (int kl = zMig ? 185 : 0; kl < ile; ) {
+        if (mig && !zMig && kl == 185 && !(tik & 3)) { VerilatedSave s; s.open(mig); s << *t; s.close(); puts("migawka zapisana"); return 0; }
         takt();
         if (t->glosnik && !gl && kl > 200) { if (tik - ost > 140000) { if (zbocza > 20) printf("dzwiek %.2f Hz, %lu okresow\n", zbocza * 14e6 / (ost - pier), zbocza); pier = tik; zbocza = 0; } else zbocza++; ost = tik; }
         if (t->tas_gra != gra) { gra = t->tas_gra; printf("klatka %d: tasma %s\n", kl, gra ? "gra" : "stoi"); fflush(stdout); }
@@ -66,6 +86,7 @@ int main(int argc, char **argv) {
         if (t->vsync && !vs) { kl++; if (kl >= jod) { t->joy1 = liczba("JOY1"); t->joy2 = liczba("JOY2"); } if (kl < ile) o.clear(); while (p < plan.size() && plan[p].kl <= kl) { klawisz(plan[p].k, plan[p].w); p++; } }
         vs = t->vsync;
     }
+    if (const char *q = getenv("ZAPISZ")) { while (tik & 3) takt(); VerilatedSave s; s.open(q); s << *t; s.close(); }
     if (zbocza > 20) printf("dzwiek %.2f Hz, %lu okresow\n", zbocza * 14e6 / (ost - pier), zbocza);
     int w = 448 - 96, h = o.size() / 3 / w; f = fopen(argv[2], "wb"); fprintf(f, "P6\n%d %d\n255\n", w, h); fwrite(o.data(), 1, w * h * 3, f); fclose(f);
     printf("obraz %dx%d, klatek %d\n", w, h, ile); return 0;

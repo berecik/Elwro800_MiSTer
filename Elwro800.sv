@@ -5,13 +5,13 @@ module emu
 );
 assign ADC_BUS  = 'Z;
 assign USER_OUT = '1;
-assign {UART_RTS, UART_TXD, UART_DTR} = 0;
+assign {UART_RTS, UART_DTR} = 0;
 assign {SD_SCK, SD_MOSI, SD_CS} = 'Z;
 assign {SDRAM_DQ, SDRAM_A, SDRAM_BA, SDRAM_CLK, SDRAM_CKE, SDRAM_DQML, SDRAM_DQMH, SDRAM_nWE, SDRAM_nCAS, SDRAM_nRAS, SDRAM_nCS} = 'Z;
 assign {DDRAM_CLK, DDRAM_BURSTCNT, DDRAM_ADDR, DDRAM_DIN, DDRAM_BE, DDRAM_RD, DDRAM_WE} = '0;
 assign {VGA_F1, VGA_SCALER, VGA_DISABLE, HDMI_FREEZE, HDMI_BLACKOUT, HDMI_BOB_DEINT} = '0;
 assign {LED_DISK, LED_POWER, BUTTONS} = '0;
-assign LED_USER = ioctl_download | (|silniki) | tas_gra;
+assign LED_USER = ioctl_download | (|silniki) | tas_gra | siec_praca;
 
 `include "build_id.v"
 localparam CONF_STR = {
@@ -36,7 +36,7 @@ localparam CONF_STR = {
 	"O[11:10],Joystick 1,Kempston,Sinclair 6-0,Sinclair 1-5,Kursory;",
 	"O[13:12],Joystick 2,Sinclair 6-0,Sinclair 1-5,Kursory,Kempston;",
 	"-;",
-	"O[9:6],Numer w sieci JUNET,2 (nauczyciel),1,3,4,5,6,7,8,9,10,11,12,13,14,15,16;",
+	"O[9:6],Numer w sieci JUNET,1 (katalogi z karty),2 (nauczyciel),3,4,5,6,7,8,9,10,11,12,13,14,15,16;",
 	"-;",
 	"R[0],Reset;",
 	"J1,Strzal;",
@@ -46,7 +46,7 @@ localparam CONF_STR = {
 	"V,v",`BUILD_DATE
 };
 
-wire         tas_gra, tas_dzwiek, tas_za_duza;
+wire         siec_praca, tas_gra, tas_dzwiek, tas_za_duza;
 wire         clk_sys, zegar_ok, forced_scandoubler, ioctl_download, ioctl_wr;
 wire   [1:0] buttons;
 wire [127:0] status;
@@ -94,9 +94,10 @@ elwro800 elwro
 	.clk(clk_sys), .reset(reset), .ce_pix(ce_pix), .ce_cpu_p(ce_cpu_p), .ce_cpu_n(ce_cpu_n),
 	.rom_we(rom & ioctl_wr & !ioctl_addr[26:15]), .rom_adr(ioctl_addr[14:0]), .rom_dane(ioctl_dout),
 	.ps2_key(ps2_key), .joy1(joystick_0[4:0]), .joy2(joystick_1[4:0]), .tryb1(status[11:10]), .tryb2(status[13:12] + 2'd1),
-	.klaw_oryg(status[14]), .numer(status[9:6] == 0 ? 6'd2 : status[9:6] == 1 ? 6'd1 : {2'd0, status[9:6]} + 6'd1),
+	.klaw_oryg(status[14]), .numer({2'd0, status[9:6]} + 6'd1),
 	.tas_lad(ioctl_download & tas), .tas_we(ioctl_wr & tas), .tas_tzx(ioctl_index[6]), .tas_adr(ioctl_addr[24:0]), .tas_dane(ioctl_dout),
 	.tas_start(status[17]), .tas_wstecz(status[18]), .tas_dalej(status[19]), .tas_szybko(~status[16]),
+	.siec_rx(UART_RXD), .siec_tx(UART_TXD), .siec_praca(siec_praca),
 	.tas_gra(tas_gra), .tas_dzwiek(tas_dzwiek), .tas_za_duza(tas_za_duza),
 	.img_mounted(img_mounted), .img_wp(img_readonly), .img_size(img_size[31:0]), .sd_lba(sd_lba), .sd_rd(sd_rd), .sd_wr(sd_wr), .sd_ack(|sd_ack),
 	.sd_buff_addr(sd_buff_addr[8:0]), .sd_buff_dout(sd_buff_dout), .sd_buff_din(sd_buff_din), .sd_buff_wr(sd_buff_wr), .silniki(silniki),

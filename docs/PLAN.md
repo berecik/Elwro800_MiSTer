@@ -31,9 +31,9 @@ Każdy etap kończy się sprawdzeniem. Bez niego nie ma następnego.
 | 1 | Symulacja: Z80, pamięć, porty, obraz | ekran startowy z ROM-u taki sam jak w MAME. **Gotowe** |
 | 2 | Pierwszy rdzeń na MiSTerze: obraz, klawiatura z polskimi literami, dźwięk, joystick | można pisać i uruchomić program w BASIC-u. **Działa** na MiSTerze; dźwięk sprawdzony tylko w symulacji. Klawiatura IBM PC i oryginalna, pomoc pod F1 |
 | 3 | Taśma TAP/TZX i zgodność ze Spectrum | działa 10 wybranych gier; różnice opisane. **Częściowo**: TAP (szybko i zwykle) i TZX wczytują się na MiSTerze (taśma testowa, Jet Set Willy); z dysku startuje 13 z 14 sprawdzonych programów |
-| 4 | Stacja dysków (DSK, IMG) i CP/J | system startuje z dysku, Turbo Pascal zapisuje i czyta plik. **Częściowo**: start, odczyt i zapis (PIP) działają; Turbo Pascal niesprawdzony |
-| 5 | JUNET, odczyt: 8251A, most, `junetd` | Junior bez dyskietki wczytuje CP/J z sieci i kopiuje plik z karty SD |
-| 6 | JUNET, zapis i programy Spectrum z TAP | zapisany plik zgadza się co do bajtu; gra startuje z katalogu sieciowego |
+| 4 | Stacja dysków (DSK, IMG) i CP/J | system startuje z dysku, Turbo Pascal zapisuje i czyta plik. **Częściowo**: start, odczyt i zapis (PIP) działają; Turbo Pascal sprawdzony przez sieć |
+| 5 | JUNET, odczyt: 8251A, most, `junetd` | Junior bez dyskietki wczytuje CP/J z sieci i kopiuje plik z karty SD. **Gotowe** na MiSTerze (CP/J 2.23 i 2.24; start z małego dysku `Siec - start`) |
+| 6 | JUNET, zapis i programy Spectrum z TAP | zapisany plik zgadza się co do bajtu; gra startuje z katalogu sieciowego. **Częściowo**: zapis gotowy, programy Spectrum jeszcze nie |
 | 7 | Dodatki: 7/14 MHz, AY, grafika Timexa, wariant 804 Junior PC, drukarka do pliku | każdy osobno, domyślnie wyłączony |
 | 8 | Wydanie: menu MiSTera, zestaw programisty CP/J (C, asembler, Pascal), opis po polsku | instalacja z jednego katalogu |
 

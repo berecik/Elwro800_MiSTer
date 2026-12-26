@@ -3,12 +3,13 @@
 Rdzeń odtwarzający polski komputer szkolny Elwro 800 Junior: tryb Spectrum (BASIC), system CP/J
 i sieć JUNET, przez którą widać wybrane katalogi z karty SD.
 
-Stan (2026-12-25): rdzeń działa na MiSTerze: BASIC, klawiatura, stacja dysków, CP/J 2.23 z dysku nauczyciela (`DIR`).
+Stan (2026-12-26): rdzeń działa na MiSTerze: BASIC, klawiatura, stacja dysków, CP/J 2.23 z dysku nauczyciela (`DIR`).
 Zapis na dysk sprawdzony (PIP). Klawiatura, pomoc i oba joysticki sprawdzone na MiSTerze,
-dźwięk na razie w symulacji. Taśma TAP/TZX działa na MiSTerze. Nie ma jeszcze sieci JUNET. Dalszy plan: [docs/PLAN.md](docs/PLAN.md).
+dźwięk na razie w symulacji. Taśma TAP/TZX działa na MiSTerze. Sieć JUNET działa: katalogi z karty SD są dyskami A: i B: ([docs/JUNET.md](docs/JUNET.md));
+potrzebny jest system uczniowski z oryginalnego dysku nauczyciela. Dalszy plan: [docs/PLAN.md](docs/PLAN.md).
 
 **Start CP/J:** wybierz obraz DSK w menu, potem naciśnij Ctrl, Alt+6 (na ekranie pojawi się `CP/J`) i Enter.
-Numer w sieci zostaw na 2 (nauczyciel): z innym numerem CP/J czeka na sieć, której jeszcze nie ma.
+Numer w sieci zostaw na 1 (domyślny).
 
 **Taśma:** w menu `Wczytaj tasme` (TAP lub TZX, do 256 KB), potem w BASIC-u `LOAD ""`. **Dysk w BASIC-u:** `LOAD *"nazwa"`.
 `narzedzia/dysk.py` robi obraz dysku CP/J z katalogu. Licencja: GPL 3.0 lub nowsza.
@@ -38,6 +39,7 @@ opublikowane przez projekt [codepainters/e800j](https://github.com/codepainters/
 | `rtl/` | kod rdzenia (SystemVerilog) |
 | `sim/` | symulacja w C++ (Verilator) i testy |
 | `pomoc/` | tekst pomocy CP/J (F1) i czcionka 4x6 (domena publiczna) |
-| `narzedzia/` | `pomoc.py` (ekrany pomocy), `prom.py` (PROM-y), `cpj.py` (pliki z dysku CP/J), `img2dsk.py` (IMG na DSK) |
-| `releases/` | gotowy rdzeń (`.rbf`) |
+| `narzedzia/` | `pomoc.py` (ekrany pomocy), `prom.py` (PROM-y), `cpj.py` (pliki z dysku CP/J), `img2dsk.py` (IMG na DSK), `siec.py` (pliki sieci) |
+| `junet/` | `junetd`: program udostępniający katalogi z karty SD |
+| `releases/` | gotowy rdzeń (`.rbf`) i `junetd` dla MiSTera |
 

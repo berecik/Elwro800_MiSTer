@@ -14,7 +14,7 @@ compatible BASIC, and the CP/J disk system (a CP/M 2.2 relative).
 | Joysticks | Kempston, Sinclair and cursor modes |
 | Beeper | pitch checked in simulation only |
 | Tape (TAP/TZX) | loads on real hardware; tape sound and custom loaders not checked yet |
-| JUNET school network | not yet |
+| JUNET school network | works: two SD card folders are the CP/J disks A: (read-only) and B: |
 
 ## Installation
 
@@ -35,8 +35,8 @@ To build it by hand, join three 8 KB ROMs in this order (`cat bas0 bas1 boot > b
 
 ## Usage
 
-- **CP/J:** mount a DSK image, press Ctrl, then Left Alt+6 (`CP/J` appears), then Enter. Keep the JUNET number at 2:
-  with any other number CP/J waits for the network, which is not there yet.
+- **CP/J:** mount a DSK image, press Ctrl, then Left Alt+6 (`CP/J` appears), then Enter. Keep the JUNET number at 1 (default).
+- **Network folders:** see [SD card folders](#sd-card-folders-over-junet) below.
 - **Tape:** choose a TAP or TZX file (up to 256 KB) with `Wczytaj tasme`, then type `LOAD ""` in BASIC. TAP files load fast by
   default. Saving to tape and TZX blocks 18 and 19 are not supported.
 - **Programs on disk:** `LOAD *"name"` in BASIC. `narzedzia/dysk.py` turns a folder into a CP/J disk image.
@@ -45,9 +45,27 @@ To build it by hand, join three 8 KB ROMs in this order (`cat bas0 bas1 boot > b
   The original layout can be chosen in the menu.
 - Left Alt = SYMBOL SHIFT, Home = DIR. In BASIC: F2 = EDIT, F3/F4 = TRUE/INV VIDEO, F9 = GRAPHICS.
 
+## SD card folders over JUNET
+
+The program `junetd` plays the teacher's computer of the JUNET network and shows two folders of the SD card as CP/J disks.
+You need the pupil system from an original teacher's disk (`SYSTEM.NET` for CP/J 2.23 or `PCSYSJA7.NET` for 2.24); it is not
+included here.
+
+1. Extract the file from your disk image: `narzedzia/cpj.py DISK.dsk FOLDER`.
+2. `narzedzia/siec.py SYSTEM.NET BOOT_DISK.dsk OUTPUT` writes `system223.net` (or `system224.net`) and a small start disk.
+3. Copy the `.net` files, [releases/junetd](releases/junetd) and [junet/straznik.sh](junet/straznik.sh) to `games/Elwro800/Siec`,
+   and create the folders `Dysk A` (A:, read-only) and `Dysk B` (B:, read and write) there.
+4. Start `straznik.sh &` from `/media/fat/linux/user-startup.sh`. It runs `junetd` only while this core is loaded.
+5. Mount the start disk and start CP/J as usual.
+
+Limits: about 700 KB and 256 entries per folder, 8.3 file names. Changed and deleted files are first copied to `Dysk B/.kopie`.
+CP/J 2.23 has GSJ graphics but no local drives; 2.24 has the floppies as C: and D:, but GSJ hangs in it. Starting the network
+together with the MiSTer has not been tested yet. Details (in Polish): [docs/JUNET.md](docs/JUNET.md).
+
 ## Building
 
 Quartus 17.0.2, project `Elwro800.qpf`, or `narzedzia/kompiluj.sh` with Docker. The simulator in `sim/` needs Verilator and GHDL.
+`junet/buduj.sh` builds `junetd` for the MiSTer (static ARM program) with Docker.
 
 ## Credits
 
