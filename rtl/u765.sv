@@ -1,4 +1,4 @@
-// Zmienione dla Elwro 800 Junior (2026-12-25): dodane wejscie TC
+// Changed for the Elwro 800 Junior (2026-12-25): TC input added
 // ====================================================================
 //
 //  NEC u765 FDC

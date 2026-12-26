@@ -17,19 +17,38 @@ artykuł fhkd.pl o uruchomieniu prawdziwej sieci.
 - Plik zmieniony lub skasowany w CP/J trafia najpierw do `Dysk B/.kopie` z datą w nazwie. Katalogu tego nic nie czyści.
 - CP/M zapisuje pełne rekordy, więc długość zapisanego pliku jest wielokrotnością 128 bajtów (dopełnienie 1Ah).
 
+## Programy ZX Spectrum: `SPEC`
+
+`SPEC.COM` (na dysku A:) szuka taśm TAP i TZX na karcie i uruchamia je w BASIC-u:
+
+    A>SPEC MANIC MINER      szuka; jedna znaleziona taśma startuje od razu
+    A>SPEC 3                uruchamia pozycję 3 z ostatniej listy
+    A>SPEC +                następna strona listy
+
+- Wystarczą części nazwy w dowolnej kolejności. Przeszukiwane są `Siec/Tasmy`, `games/Spectrum` (oba z podkatalogami)
+  oraz dyski A: i B:. Duże katalogi są czytane raz, przy starcie rdzenia.
+- `junetd` wysyła plik do magnetofonu rdzenia (limit 256 KB), a `LOAD ""` wykonuje się samo. Działają więc także programy
+  wczytujące kolejne części z taśmy. TZX ze zwykłymi blokami jest zamieniany na TAP i wczytuje się szybko.
+- Na liście są też migawki SNA i Z80 z ZX Spectrum 48K, oznaczone gwiazdką (`*`). Startują od razu.
+- Programy dla ZX Spectrum 128 nie działają. Do CP/J wraca się przez Reset w menu rdzenia.
+
+**Start bez CP/J** (z powłoki MiSTera, w dowolnej chwili pracy rdzenia; komputer przechodzi wtedy do BASIC-a):
+
+    echo /media/fat/games/Spectrum/gra.tap > /tmp/elwro-start; killall -USR1 junetd
+
 ## Instalacja plików sieci
 
-1. Z dysku nauczyciela wypakuj `SYSTEM.NET` (CP/J 2.23) lub `PCSYSJA7.NET` (2.24): `narzedzia/cpj.py DYSK.dsk KATALOG`.
-2. `narzedzia/siec.py SYSTEM.NET DYSK_STARTOWY.dsk KATALOG` robi `system223.net` albo `system224.net` i dysk `Siec - start`.
-3. Do `games/Elwro800/Siec` skopiuj pliki `.net`, `junetd` i `straznik.sh`; utwórz tam katalogi `Dysk A` i `Dysk B`.
-4. Do `/media/fat/linux/user-startup.sh` dopisz: `[ -x /media/fat/games/Elwro800/Siec/straznik.sh ] && /media/fat/games/Elwro800/Siec/straznik.sh &`
+Wszystko robi skrypt `elwro800_network` z menu Scripts. Pliki systemowe pochodzą z repozytorium Elwro800_Software; tak samo
+(co do bajtu) robi je `tools/make_network.py SYSTEM.NET DYSK_STARTOWY.dsk KATALOG`, a `SYSTEM.NET` (2.23) i `PCSYSJA7.NET` (2.24)
+wypakowuje z dysku nauczyciela `tools/cpj.py DYSK.dsk KATALOG`.
 
 ## Budowa
 
-- `rtl/junet.sv`: układ 8251 na poziomie bajtów i most do UART HPS (`/dev/ttyS1`, 230400 bodów).
-- `junet/siec.h`: protokół nauczyciela, `junet/dysk.h`: katalog jako dysk CP/M, `junet/junetd.cpp`: program.
-- `junet/straznik.sh`: uruchamia `junetd`, gdy wczytany jest rdzeń Elwro800 (start z `/media/fat/linux/user-startup.sh`).
-- `junet/buduj.sh`: kompilacja dla ARM; `junet/test_dysk.cpp`, `junet/test_zapis.cpp`: testy na zwykłym komputerze.
+- `rtl/junet.sv`: układ 8251 na poziomie bajtów i most do UART HPS (`/dev/ttyS1`, 230400 bodów). Lista poleceń mostu jest na początku tego pliku.
+- `junet/network.h`: protokół nauczyciela, `junet/disk.h`: katalog jako dysk CP/M, `junet/junetd.cpp`: program.
+- `junet/junetd_watcher.sh`: uruchamia `junetd`, gdy wczytany jest rdzeń Elwro800 (start z `/media/fat/linux/user-startup.sh`).
+- `junet/tapes.h`: spis i szukanie taśm, `junet/spec.asm`: program `SPEC.COM` (`junet/build_spec.sh`).
+- `junet/build.sh`: kompilacja dla ARM; `junet/test_disk.cpp`, `junet/test_write.cpp`: testy na zwykłym komputerze.
 
 ## Łącze
 
@@ -60,6 +79,7 @@ artykuł fhkd.pl o uruchomieniu prawdziwej sieci.
 | 63 / 64 | odczyt / zapis 512 bajtów dysku sieciowego |
 | 65 | wczytanie systemu (CCP+BDOS: 2.24 1700h bajtów pod B600, 2.23 1600h bajtów pod B800) |
 | 66 / 67 | OPEN / CLOSE |
+| 70 | program `SPEC`: 64 znaki zapytania od `[6]`; odpowiedź to ramka `0F`: flaga startu i tekst zakończony `$` |
 | 68 | przydział wolnego bloku (0 = dysk pełny); w CP/J 2.23 także blokada katalogu, a dysk jest w polu `[8]` |
 
 Odpowiedzi: `0D` przyjęte, `06` dalej, `05` powtórz, `0F` dane, `08` koniec ze stanem.
@@ -76,9 +96,7 @@ W CP/J 2.24 dyski A: i B: są sieciowe, C: i D: lokalne.
 - Najpierw tylko odczyt. Zapis: zmiana trafia do pliku tymczasowego i zastępuje oryginał dopiero, gdy plik jest kompletny.
   Każda zmieniana wersja zostaje w `.kopie/`.
 - Nazwy dłuższe niż 8.3 są skracane, a lista skrótów leży w pliku `NAZWY.TXT`.
-- **Programy Spectrum:** ROM zna pliki PRG, COD, ARR i STR. Serwer pokazuje zawartość każdego pliku TAP jako takie pliki,
-  więc można je wczytać z BASIC-a. Wzór konwersji: `zrodla/judim/tutorial/konwersja.md`.
-  Gry z własną procedurą wczytywania zostają przy taśmie w menu rdzenia.
+- **Programy Spectrum:** zrobione inaczej, niż planowano: taśma trafia do magnetofonu rdzenia (patrz `SPEC` wyżej).
 - Później: dwa MiSTery lub MiSTer i emulator w jednej sieci przez LAN.
 
 Plik `junet.ini` (jeszcze nie zrobiony):

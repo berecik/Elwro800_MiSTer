@@ -1,6 +1,6 @@
 # Sprzęt Elwro 800 Junior
 
-Źródła: Opis techniczny tom I, schematy `cpu800j1/2.gif` i `fdc-800j.gif`, zrzuty PROM-ów (`narzedzia/prom.py`),
+Źródła: Opis techniczny tom I, schematy `cpu800j1/2.gif` i `fdc-800j.gif`, zrzuty PROM-ów (`tools/dump_proms.py`),
 sterownik MAME, równania GAL z projektu codepainters.
 
 | Element | Dane |

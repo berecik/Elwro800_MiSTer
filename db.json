@@ -1,20 +1,25 @@
 {
  "v": 1,
  "db_id": "berecik/Elwro800_MiSTer",
- "timestamp": 1798267580,
+ "timestamp": 1798270912,
  "files": {
-  "_Computer/Elwro800_20261227.rbf": {
-   "hash": "823a9af6d62c2f94bbd7a7b72268306f",
-   "size": 3646104,
-   "url": "https://raw.githubusercontent.com/berecik/Elwro800_MiSTer/main/releases/Elwro800_20261227.rbf",
+  "_Computer/Elwro800_20261228.rbf": {
+   "hash": "85eb7145f3f721801a16453157214399",
+   "size": 3626408,
+   "url": "https://raw.githubusercontent.com/berecik/Elwro800_MiSTer/main/releases/Elwro800_20261228.rbf",
    "tangle": [
     "elwro800_core"
    ]
   },
   "Scripts/get_elwro800_roms.sh": {
-   "hash": "a9ce94069a1d4710d1833fe0a6a16b83",
-   "size": 1464,
+   "hash": "2ab7c6f0e589248695ce9d7c66400686",
+   "size": 1680,
    "url": "https://raw.githubusercontent.com/berecik/Elwro800_MiSTer/main/get_elwro800_roms.sh"
+  },
+  "Scripts/elwro800_network.sh": {
+   "hash": "acb9e8223d2cc7b9100970924b8c024b",
+   "size": 4000,
+   "url": "https://raw.githubusercontent.com/berecik/Elwro800_MiSTer/main/elwro800_network.sh"
   }
  },
  "folders": {
