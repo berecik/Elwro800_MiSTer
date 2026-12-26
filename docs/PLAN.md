@@ -1,50 +1,34 @@
-# Plan rdzenia Elwro 800 Junior dla MiSTera
+# Project plan
 
-## Co już wiadomo
+[Po polsku](PLAN.pl.md) · [Back to the README](../README.md)
 
-- Gotowego rdzenia nie znalazłem (GitHub, forum MiSTera; stan na 2026-12-25).
-- Są komplet ROM-ów 0.4/1.4 (z MAME) i 0.3/1.3, zrzuty PROM-ów, schematy, opis techniczny, dysk nauczyciela z JUNET
-  i oryginalny kod źródłowy CP/J.
-- 64 KB RAM i 24 KB ROM mieszczą się w pamięci samego układu FPGA. Moduł SDRAM nie będzie potrzebny.
-- MAME uruchamia BASIC, ale CP/J się zatrzymywał: sterownik ma stację 360 obr./min zamiast 300. Po poprawce CP/J 2.23 działa.
+State on 26 December 2026. "Works" means checked on a real MiSTer unless the table says otherwise.
 
-## Z czego składamy
-
-| Część | Źródło |
-|---|---|
-| Szkielet | Template_MiSTer |
-| Z80 (T80), uPD765, taśma, klawiatura | ZX-Spectrum_MiSTer (GPL), z przeróbkami |
-| Pamięć, porty, obraz | nowe, wprost z PROM-ów i schematu |
-| 8251A synchroniczny, most JUNET | nowe |
-| `junetd` i testy | nowe, C++ |
-
-Całość na licencji GPL 3.0, bo taśma i `sys/hps_io.sv` są na GPL 3.0 lub nowszej. Schematy codepainters i konkotgit nie mają podanej licencji:
-służą tylko do czytania.
-
-## Etapy
-
-Każdy etap kończy się sprawdzeniem. Bez niego nie ma następnego.
-
-| Nr | Etap | Gotowe, gdy |
+| Stage | Goal | State |
 |---|---|---|
-| 0 | Wzorzec: uruchomić CP/J w MAME lub znaleźć przyczynę; ustalić z schematu szybkość zegara sieci | jest obraz działającego CP/J i zapis pracy portów. **Gotowe** (sieć: 54,7 kbit/s) |
-| 1 | Symulacja: Z80, pamięć, porty, obraz | ekran startowy z ROM-u taki sam jak w MAME. **Gotowe** |
-| 2 | Pierwszy rdzeń na MiSTerze: obraz, klawiatura z polskimi literami, dźwięk, joystick | można pisać i uruchomić program w BASIC-u. **Działa** na MiSTerze; dźwięk sprawdzony tylko w symulacji. Klawiatura IBM PC i oryginalna, pomoc pod F1 |
-| 3 | Taśma TAP/TZX i zgodność ze Spectrum | działa 10 wybranych gier; różnice opisane. **Częściowo**: TAP (szybko i zwykle) i TZX wczytują się na MiSTerze (taśma testowa, Jet Set Willy); z dysku startuje 13 z 14 sprawdzonych programów |
-| 4 | Stacja dysków (DSK, IMG) i CP/J | system startuje z dysku, Turbo Pascal zapisuje i czyta plik. **Częściowo**: start, odczyt i zapis (PIP) działają; Turbo Pascal sprawdzony przez sieć |
-| 5 | JUNET, odczyt: 8251A, most, `junetd` | Junior bez dyskietki wczytuje CP/J z sieci i kopiuje plik z karty SD. **Gotowe** na MiSTerze (CP/J 2.23 i 2.24; start z małego dysku `Siec - start`) |
-| 6 | JUNET, zapis i programy Spectrum z TAP | zapisany plik zgadza się co do bajtu; gra startuje z katalogu sieciowego. **Gotowe** (`SPEC`, także migawki) |
-| 7 | Dodatki: 7/14 MHz, AY, grafika Timexa, wariant 804 Junior PC, drukarka do pliku | każdy osobno, domyślnie wyłączony |
-| 8 | Wydanie: menu MiSTera, zestaw programisty CP/J (C, asembler, Pascal), opis po polsku | instalacja z jednego katalogu |
+| 0 | Reference: CP/J running in an emulator, network speed read from the schematics | done (54.7 kbit/s) |
+| 1 | Simulation of the processor, memory, ports and picture | done; the start screen matches MAME |
+| 2 | Picture, keyboard with Polish letters, joysticks, sound, help under F1 | works; sound checked only in simulation |
+| 3 | TAP and TZX tapes, ZX Spectrum compatibility | partly: tapes load; a large run of demos is in progress |
+| 4 | Floppy drives and CP/J | works: start, reading and writing (PIP) |
+| 5 | JUNET, reading: CP/J starts over the network from SD card folders | works (CP/J 2.23 and 2.24) |
+| 6 | JUNET, writing, and ZX Spectrum programs (`SPEC`) | works, snapshots included |
+| 7 | Extras: 7/14 MHz, AY sound, Timex graphics, 804 Junior PC, printer to a file | not started; each would be off by default |
+| 8 | Release: installation scripts, downloader database, documentation in two languages | done |
 
-## Ryzyka
+An idea for later: two MiSTers, or a MiSTer and an emulator, in one JUNET network over a LAN.
 
-1. **CP/J nie startuje w MAME.** Rozwiązane (obroty stacji).
-2. **Czas obrazu i dźwięku inny niż w Spectrum.** Efekty liczone co do taktu mogą wyglądać inaczej, tak jak na oryginale.
-3. **Szybkość sieci.** ROM czeka na odpowiedź w pętli programowej; most musi odpowiadać sam, zanim Linux poda dane.
-4. **Zapis z CP/M do katalogu.** System zapisuje bloki i katalog osobno, więc serwer musi czekać na komplet. Stąd kopie.
+## Where the parts come from
 
-## Budowanie
+| Part | Source |
+|---|---|
+| Framework | Template_MiSTer |
+| Z80 (T80), uPD765, tape player | ZX-Spectrum_MiSTer (GPL), modified |
+| Memory, ports, picture, keyboard, 8251 and the JUNET bridge | written for this core from the PROMs and schematics |
+| `junetd`, `SPEC.COM`, tools and tests | written for this core |
 
-- Kompilacja: obraz dockera `theypsilon/quartus-lite-c5:17.0.2`. Ten rdzeń kompiluje się około 10 minut. Dlatego większość pracy odbywa się w symulacji.
-- Symulacja: `verilator`.
+## Known limits
+
+- Effects that count clock cycles may look different from a ZX Spectrum.
+- No tape saving, printer, light pen or Spectrum-type network.
+- CP/J 2.23 on the network has no local drives; 2.24 has them, but GSJ graphics hang in it.
