@@ -21,9 +21,11 @@ compatible BASIC, and the CP/J disk system (a CP/M 2.2 relative).
 1. Copy [downloader_Elwro800_MiSTer.ini](downloader_Elwro800_MiSTer.ini) to the root of the SD card and run `downloader` or
    `update_all`: they install the core and later keep it up to date. Or copy the newest `releases/Elwro800_*.rbf` to
    `_Computer` yourself.
-2. The ROMs are not included. Run `get_elwro800_roms` once from the MiSTer Scripts menu (the updater installs it; otherwise
-   copy [get_elwro800_roms.sh](get_elwro800_roms.sh) to `Scripts`). It downloads the ROMs published by the
-   [codepainters/e800j](https://github.com/codepainters/e800j) project, checks them and builds `games/Elwro800/boot.rom`.
+2. Copy [roms/boot.rom](roms/boot.rom) to `games/Elwro800/boot.rom`. Or run `get_elwro800_roms` once from the MiSTer Scripts menu:
+   it builds the file from the ROMs published by the [codepainters/e800j](https://github.com/codepainters/e800j) project.
+3. Copy the disk images you want from [dyski/](dyski/README.md) to `games/Elwro800`.
+
+The ROMs and disk images are not covered by this project's license: please read the [legal notice](LEGAL.md).
 
 To build it by hand, join three 8 KB ROMs in this order (`cat bas0 bas1 boot > boot.rom`, 24,576 bytes):
 
@@ -48,15 +50,13 @@ To build it by hand, join three 8 KB ROMs in this order (`cat bas0 bas1 boot > b
 ## SD card folders over JUNET
 
 The program `junetd` plays the teacher's computer of the JUNET network and shows two folders of the SD card as CP/J disks.
-You need the pupil system from an original teacher's disk (`SYSTEM.NET` for CP/J 2.23 or `PCSYSJA7.NET` for 2.24); it is not
-included here.
 
-1. Extract the file from your disk image: `narzedzia/cpj.py DISK.dsk FOLDER`.
-2. `narzedzia/siec.py SYSTEM.NET BOOT_DISK.dsk OUTPUT` writes `system223.net` (or `system224.net`) and a small start disk.
-3. Copy the `.net` files, [releases/junetd](releases/junetd) and [junet/straznik.sh](junet/straznik.sh) to `games/Elwro800/Siec`,
+1. Copy `dyski/siec/*.net`, [releases/junetd](releases/junetd) and [junet/straznik.sh](junet/straznik.sh) to `games/Elwro800/Siec`,
    and create the folders `Dysk A` (A:, read-only) and `Dysk B` (B:, read and write) there.
-4. Start `straznik.sh &` from `/media/fat/linux/user-startup.sh`. It runs `junetd` only while this core is loaded.
-5. Mount the start disk and start CP/J as usual.
+2. Start `straznik.sh &` from `/media/fat/linux/user-startup.sh`. It runs `junetd` only while this core is loaded.
+3. Mount `Siec - start CP-J 2.23.dsk` (or 2.24) and start CP/J as usual.
+
+`narzedzia/siec.py` makes the same files from an original teacher's disk (`SYSTEM.NET` or `PCSYSJA7.NET`).
 
 Limits: about 700 KB and 256 entries per folder, 8.3 file names. Changed and deleted files are first copied to `Dysk B/.kopie`.
 CP/J 2.23 has GSJ graphics but no local drives; 2.24 has the floppies as C: and D:, but GSJ hangs in it. Starting the network
