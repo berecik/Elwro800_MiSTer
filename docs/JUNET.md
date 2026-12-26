@@ -10,7 +10,7 @@ teacher is a program called `junetd`, and its disks are two folders on the SD ca
 1. Run `elwro800_network` from the Scripts menu (it needs the internet). It downloads and checks `junetd`, the CP/J pupil systems,
    the start disks and `SPEC.COM`. It also adds one line to `/media/fat/linux/user-startup.sh` (the old version is kept as
    `user-startup.sh.before-elwro`) and starts the network at once.
-2. Insert `Dyski/Siec - start CP-J 2.23.dsk` or `2.24` in drive 1. Leave `Numer w sieci JUNET` (network number) at 1.
+2. Insert `Dyski/Siec - start CP-J 2.23.dsk` or `2.24` in drive 1. Leave `JUNET number` at 1.
 3. Start CP/J as usual: Ctrl, Left Alt+6, Enter.
 
 Run the script again to update. To turn the network off, remove the line with `junetd_watcher.sh` from `user-startup.sh`.
@@ -23,7 +23,7 @@ Run the script again to update. To turn the network off, remove the line with `j
 Many CP/J programs (Pascal, BASIC, COLOR, VEDIT, VCALC, BACKUP and others) contain fixed addresses of CP/J 2.23 and crashed the
 original 2.24. The start disk 2.24 therefore puts the old BIOS table and the color bytes back at their old addresses, and moves 13
 characters of the font to make room for them. The original programs then work unchanged. CP/J 2.24 also used one memory cell for two
-things, which removed GSJ from memory; that is corrected too.
+things, which removed GSJ from memory, and never started the motor of drive `D:`. Both are corrected.
 
 `GSJ.COM` and `NOGSJ.COM` also look for a system module on a fixed page, so the script installs repaired copies that work in both versions.
 The system disk keeps the originals: do not copy these two from it. The changes are described in `tools/make_network.py` and

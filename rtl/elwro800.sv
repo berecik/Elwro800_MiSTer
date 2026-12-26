@@ -137,9 +137,16 @@ end
 reg  [3:0] f1;
 wire [7:0] fdc_do;
 assign     motors = f1[1:0];
+// A disk keeps turning for a while after its motor is switched off (4.8 s here). BACKUP, COMPRESS, DOCTOR and XFORMAT need that:
+// they end each transfer with 0C, 08 on this port, which clears the motor bits, and start the motor again only for the next cylinder.
+reg [25:0] spin0, spin1;
+always @(posedge clk) begin
+	spin0 <= reset ? 26'd0 : f1[0] ? 26'h3FFFFFF : spin0 - |spin0;
+	spin1 <= reset ? 26'd0 : f1[1] ? 26'h3FFFFFF : spin1 - |spin1;
+end
 u765 #(20'd3500) fdc
 (
-	.clk_sys(clk), .ce(ce_cpu_p), .reset(reset | ~f1[3]), .ready(2'b11), .motor(f1[1:0]), .available(2'b11), .tc(f1[2]), .fast(1'b1),
+	.clk_sys(clk), .ce(ce_cpu_p), .reset(reset | ~f1[3]), .ready(2'b11), .motor({|spin1, |spin0}), .available(2'b11), .tc(f1[2]), .fast(1'b1),
 	.a0(a[0]), .nRD(~p_fdc | iorq_n | rd_n), .nWR(~p_fdc | iorq_n | wr_n), .din(cpu_do), .dout(fdc_do),
 	.img_mounted, .img_wp, .img_size, .sd_lba, .sd_rd, .sd_wr, .sd_ack, .sd_buff_addr, .sd_buff_dout, .sd_buff_din, .sd_buff_wr
 );

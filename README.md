@@ -92,13 +92,13 @@ If you have your own ROM dumps, join the three 8 KB parts in this order (24,576 
 |---|---|
 | Write in BASIC | start the core and type; `P` gives PRINT, `J` gives LOAD |
 | See what the keys do | press **F1** |
-| Start CP/J | put the system disk in drive 1 (F12, `Dyskietka w stacji 1`), then press Ctrl, Left Alt+6, Enter |
-| Load a tape | F12, `Wczytaj tasme`, then type `LOAD ""` |
+| Start CP/J | put the system disk in drive 1 (F12, `Floppy drive 1`), then press Ctrl, Left Alt+6, Enter |
+| Load a tape | F12, `Load tape`, then type `LOAD ""` |
 | Load a program from disk in BASIC | `LOAD *"name"` |
 | Start a ZX Spectrum program from CP/J | `SPEC name` (needs the network) |
 | Go back to BASIC | F12, `Reset` |
 
-The menus and messages are in Polish, as on the original computer. The [user guide](docs/USER_GUIDE.md#core-menu) translates the menu.
+The core menu is in English; the messages of the computer are in Polish, as on the original. The [user guide](docs/USER_GUIDE.md#core-menu) explains the menu.
 
 ## Building
 

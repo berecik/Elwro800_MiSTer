@@ -3,7 +3,7 @@
 [Po polsku](USER_GUIDE.pl.md) · [Back to the README](../README.md)
 
 This guide assumes that the core and `boot.rom` are installed ([how to install](../README.md#installation)). The computer speaks
-Polish: its menus and messages are left as they were in 1986-1989, and the core's own menu is in Polish too.
+Polish: its messages are left as they were in 1986-1989. The core menu (F12) is in English.
 
 - [First start](#first-start) · [Core menu](#core-menu) · [Keyboard](#keyboard) · [BASIC](#basic) · [Tapes](#tapes)
 - [CP/J](#cpj) · [Programs on the system disk](#programs-on-the-system-disk) · [Joysticks](#joysticks) · [Problems](#problems)
@@ -30,18 +30,17 @@ Press F12 to open it.
 
 | Menu entry | Meaning |
 |---|---|
-| Dyskietka w stacji 1 / 2 | insert a floppy (DSK) in drive 1 / 2 |
-| Wczytaj tasme | insert a tape (TAP or TZX) |
-| Tasma: start/stop, poprzedni blok, nastepny blok | tape: start/stop, previous block, next block |
-| Szybkie wczytywanie TAP (Tak / Nie) | fast TAP loading (yes / no) |
-| Dzwiek tasmy (Tak / Nie) | tape sound (yes / no) |
-| Wczytaj ROM | load another ROM file |
-| Proporcje obrazu (Oryginalne / Pelny ekran) | aspect ratio (original / full screen) |
-| Filtr obrazu (Brak ...) | picture filter (none ...) |
-| Klawiatura | keyboard: IBM PC (programmer's) or original (typist's) |
-| Joystick 1 / 2 | Kempston, Sinclair 6-0, Sinclair 1-5, Kursory (cursor keys) |
-| Przerwania jak w Spectrum (Tak / Nie) | Spectrum-style interrupts (yes / no): many Spectrum demos need `Tak`; `Nie` is exactly like the real Elwro |
-| Numer w sieci JUNET | network number: keep 1 for SD card folders |
+| Floppy drive 1 / 2 | insert a floppy (DSK) in drive 1 / 2 |
+| Load tape | insert a tape (TAP or TZX) |
+| Tape: start/stop, previous block, next block | control the tape |
+| Fast TAP loading | TAP tapes load at once, without waiting |
+| Tape sound | whether the tape is heard |
+| Load ROM | load another ROM file |
+| Aspect ratio, Scandoubler Fx | how the picture looks |
+| Keyboard | IBM PC (programmer's layout) or Original Elwro (Polish typist's layout) |
+| Joystick 1 / 2 | Kempston, Sinclair 6-0, Sinclair 1-5, Cursor |
+| Spectrum interrupts | many Spectrum demos need `Yes`; `No` is exactly like the real Elwro |
+| JUNET number | network number: keep 1 for SD card folders |
 | Reset | restart the computer |
 
 Settings are kept if you save them in the MiSTer system menu.
@@ -92,13 +91,13 @@ sending to the network, answer `n`.
 
 ## Tapes
 
-1. Choose a TAP or TZX file (up to 256 KB) with `Wczytaj tasme`.
+1. Choose a TAP or TZX file (up to 256 KB) with `Load tape`.
 2. Type `LOAD ""`: press `J`, then `"` twice, then Enter.
 
-TAP files load fast. If a program does not load, set `Szybkie wczytywanie TAP` to `Nie` and try again at normal speed. Saving to
+TAP files load fast. If a program does not load, set `Fast TAP loading` to `No` and try again at normal speed. Saving to
 tape and TZX blocks 18 and 19 are not supported. Programs for the ZX Spectrum 128 do not work.
 
-If a Spectrum program stops or restarts the computer, check that `Przerwania jak w Spectrum` is set to `Tak`. A few programs cannot work,
+If a Spectrum program stops or restarts the computer, check that `Spectrum interrupts` is set to `Yes`. A few programs cannot work,
 because they use the letter shapes or other data from the original Spectrum ROM.
 
 With the network installed there is a quicker way: [the SPEC command](JUNET.md#zx-spectrum-programs-spec).
@@ -148,6 +147,10 @@ disk ([why](https://github.com/berecik/Elwro800_Software/blob/main/LEGAL.md)), a
 
 Example, from source to program: `mac hello`, `load hello`, `hello` (with `HELLO.ASM` on the disk).
 
+`BACKUP` (not on the system disk) copies whole floppy disks. Its `A:` and `B:` always mean floppy drives 1 and 2, also in the network, where
+`A:` and `B:` are folders. It skips empty sectors (filled with E5), so on a used disk
+also switch on option 5 (format the target); without it the old contents stay in those places.
+
 ## Joysticks
 
 Joystick 1 is a Kempston by default, and joystick 2 is a Sinclair (keys 6-0). Both can be changed in the menu. If a game does not react, try
@@ -162,5 +165,5 @@ another type here and in the game's own menu.
 | CP/J hangs when starting from a `Siec - start` disk | the network is not running: run `elwro800_network` from Scripts |
 | Typed letters are lost in CP/J | the computer was busy; wait for the prompt |
 | A tape does not load | switch fast loading off; check that the program is not for the Spectrum 128 |
-| `Plik tasmy za duzy` | the tape file is over 256 KB |
+| `Tape file too big` | the tape file is over 256 KB |
 | A program looks odd at the border or in color effects | timing differs from the ZX Spectrum, see [HARDWARE.md](HARDWARE.md#what-differs-from-a-zx-spectrum) |

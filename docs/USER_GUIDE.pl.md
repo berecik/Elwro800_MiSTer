@@ -3,7 +3,7 @@
 [In English](USER_GUIDE.md) · [Powrót do README](../README.pl.md)
 
 Zakładamy, że rdzeń i plik `boot.rom` są już zainstalowane ([jak zainstalować](../README.pl.md#instalacja)). Komunikaty komputera
-pozostały takie, jakie były w latach 1986-1989.
+pozostały takie, jakie były w latach 1986-1989. Menu rdzenia (F12) jest po angielsku.
 
 - [Pierwsze uruchomienie](#pierwsze-uruchomienie) · [Menu rdzenia](#menu-rdzenia) · [Klawiatura](#klawiatura) · [BASIC](#basic) · [Taśmy](#taśmy)
 - [CP/J](#cpj) · [Programy na dysku systemowym](#programy-na-dysku-systemowym) · [Joysticki](#joysticki) · [Kłopoty](#kłopoty)
@@ -30,17 +30,17 @@ Otwiera je F12.
 
 | Pozycja | Znaczenie |
 |---|---|
-| Dyskietka w stacji 1 / 2 | wkłada dyskietkę (DSK) do stacji 1 / 2 |
-| Wczytaj tasme | wkłada taśmę (TAP lub TZX) |
-| Tasma: start/stop, poprzedni blok, nastepny blok | sterowanie magnetofonem |
-| Szybkie wczytywanie TAP | taśmy TAP wczytują się od razu, bez czekania |
-| Dzwiek tasmy | czy słychać taśmę |
-| Wczytaj ROM | wczytuje inny plik ROM |
-| Proporcje obrazu, Filtr obrazu | wygląd obrazu |
-| Klawiatura | IBM PC (programisty) albo oryginalna (maszynistki) |
-| Joystick 1 / 2 | Kempston, Sinclair 6-0, Sinclair 1-5, Kursory |
-| Przerwania jak w Spectrum | wiele dem ze Spectrum wymaga `Tak`; `Nie` działa dokładnie tak jak prawdziwe Elwro |
-| Numer w sieci JUNET | dla katalogów z karty SD zostaw 1 |
+| Floppy drive 1 / 2 | wkłada dyskietkę (DSK) do stacji 1 / 2 |
+| Load tape | wkłada taśmę (TAP lub TZX) |
+| Tape: start/stop, previous block, next block | taśma: start/stop, poprzedni blok, następny blok |
+| Fast TAP loading | taśmy TAP wczytują się od razu, bez czekania (`Yes` = tak, `No` = nie) |
+| Tape sound | czy słychać taśmę |
+| Load ROM | wczytuje inny plik ROM |
+| Aspect ratio, Scandoubler Fx | proporcje obrazu i filtr obrazu |
+| Keyboard | klawiatura: IBM PC (programisty) albo Original Elwro (maszynistki) |
+| Joystick 1 / 2 | Kempston, Sinclair 6-0, Sinclair 1-5, Cursor (klawisze kursora) |
+| Spectrum interrupts | przerwania jak w Spectrum: wiele dem wymaga `Yes`; `No` działa dokładnie tak jak prawdziwe Elwro |
+| JUNET number | numer w sieci; dla katalogów z karty SD zostaw 1 |
 | Reset | uruchamia komputer od nowa |
 
 Ustawienia zostają na stałe, jeśli zapiszesz je w menu systemowym MiSTera.
@@ -91,14 +91,14 @@ do sieci, odpowiedz `n`.
 
 ## Taśmy
 
-1. Wybierz plik TAP lub TZX (do 256 KB) w `Wczytaj tasme`.
+1. Wybierz plik TAP lub TZX (do 256 KB) w `Load tape`.
 2. Wpisz `LOAD ""`: naciśnij `J`, potem dwa razy `"` i Enter.
 
-Pliki TAP wczytują się szybko. Jeśli program się nie wczytuje, ustaw `Szybkie wczytywanie TAP` na `Nie` i spróbuj ze zwykłą
+Pliki TAP wczytują się szybko. Jeśli program się nie wczytuje, ustaw `Fast TAP loading` na `No` i spróbuj ze zwykłą
 szybkością. Zapis na taśmę oraz bloki TZX 18 i 19 nie są obsługiwane. Programy dla ZX Spectrum 128 nie działają.
 
-Jeśli program ze Spectrum zatrzymuje się albo uruchamia komputer od nowa, sprawdź, czy `Przerwania jak w Spectrum` jest ustawione na
-`Tak`. Kilka programów nie może działać, bo korzysta z kształtów liter lub innych danych z oryginalnego ROM-u Spectrum.
+Jeśli program ze Spectrum zatrzymuje się albo uruchamia komputer od nowa, sprawdź, czy `Spectrum interrupts` jest ustawione na
+`Yes`. Kilka programów nie może działać, bo korzysta z kształtów liter lub innych danych z oryginalnego ROM-u Spectrum.
 
 Po zainstalowaniu sieci jest szybszy sposób: [polecenie SPEC](JUNET.pl.md#programy-zx-spectrum-spec).
 
@@ -147,6 +147,10 @@ pominięte ([dlaczego](https://github.com/berecik/Elwro800_Software/blob/main/LE
 
 Przykład, od źródła do programu: `mac hello`, `load hello`, `hello` (gdy na dysku jest `HELLO.ASM`).
 
+`BACKUP` (nie ma go na dysku systemowym) kopiuje całe dyskietki. Jego `A:` i `B:` to zawsze stacje 1 i 2, także w sieci, gdzie `A:` i `B:`
+są katalogami. Pomija puste sektory (wypełnione E5), więc przy używanym dysku włącz też opcję 5 (formatowanie przeznaczenia);
+bez niej w tych miejscach zostaje stara zawartość.
+
 ## Joysticki
 
 Joystick 1 to domyślnie Kempston, a joystick 2 to Sinclair (klawisze 6-0). Oba można zmienić w menu. Jeśli gra nie reaguje, wybierz
@@ -161,5 +165,5 @@ inny rodzaj tutaj i w menu samej gry.
 | CP/J zatrzymuje się przy starcie z dysku `Siec - start` | sieć nie działa: uruchom `elwro800_network` z menu Scripts |
 | W CP/J giną wpisane litery | komputer był zajęty; poczekaj na znak zachęty |
 | Taśma się nie wczytuje | wyłącz szybkie wczytywanie; sprawdź, czy program nie jest dla Spectrum 128 |
-| `Plik tasmy za duzy` | plik taśmy ma ponad 256 KB |
+| `Tape file too big` | plik taśmy ma ponad 256 KB |
 | Ramka lub kolory w programie wyglądają dziwnie | czasy różnią się od ZX Spectrum, zobacz [HARDWARE.pl.md](HARDWARE.pl.md#różnice-wobec-zx-spectrum) |

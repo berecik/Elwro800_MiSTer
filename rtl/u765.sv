@@ -116,6 +116,7 @@ typedef enum
  COMMAND_FORMAT_TRACK6,
  COMMAND_FORMAT_TRACK7,
  COMMAND_FORMAT_TRACK8,
+ COMMAND_FORMAT_TRACK9,
 
  COMMAND_SCAN_EQUAL,
  COMMAND_SCAN_LOW_OR_EQUAL,
@@ -257,7 +258,8 @@ always @(posedge clk_sys) begin
 	//reg [7:0] i_gpl;
 	reg [7:0] i_dtl;
 	reg [7:0] i_sc;
-	//reg [7:0] i_d;
+	reg [7:0] i_d;   //FORMAT: filler byte
+	reg i_format;    //the sector write comes from FORMAT
 	reg i_bc; //bad cylinder
 	reg old_hds;
 
@@ -443,6 +445,7 @@ always @(posedge clk_sys) begin
 					i_sk <= din[5];
 
 					i_substate <= 0;
+					i_format <= 0;
 					casex (din[7:0])
 						8'bXXX_00110: state <= COMMAND_READ_DATA;
 						8'bXXX_01100: state <= COMMAND_READ_DELETED_DATA;
@@ -716,6 +719,8 @@ always @(posedge clk_sys) begin
 					if (!image_edsk[ds0]) i_sector_size <= 8'h80 << buff_data_in[2:0];
 					buff_addr[7:0] <= 8'h18; //sector info list
 					buff_wait <= 1;
+				end else if (i_current_sector > i_total_sectors && i_format) begin
+					state <= COMMAND_FORMAT_TRACK9;
 				end else if (i_current_sector > i_total_sectors) begin
 					m_status[UPD765_MAIN_EXM] <= 0;
 					//sector not found or end of track
@@ -820,7 +825,11 @@ always @(posedge clk_sys) begin
 						sd_busy <= 1;
 					end
 					i_timeout <= CYCLES/8;
-					state <= COMMAND_RW_DATA_WAIT_TC;
+					state <= i_format ? COMMAND_FORMAT_TRACK9 : COMMAND_RW_DATA_WAIT_TC;
+				end else if (i_format) begin
+					buff_wr <= 1;
+					buff_data_out <= i_d;
+					state <= COMMAND_RW_DATA_EXEC7;
 				end else if (!i_timeout) begin
 					m_status[UPD765_MAIN_EXM] <= 0;
 					status[0] <= 8'h40;
@@ -937,11 +946,13 @@ always @(posedge clk_sys) begin
 				int_state <= '{ 0, 0 };
 				if (~old_wr & wr & a0) begin
 					ds0 <= din[0];
+					hds <= din[2];
 					state <= COMMAND_FORMAT_TRACK1;
 				end
 			end
 
-			COMMAND_FORMAT_TRACK1: //doesn't modify the media
+			//The layout of the image cannot change: FORMAT fills the sectors that exist with the filler byte and skips the others
+			COMMAND_FORMAT_TRACK1:
 			if (~old_wr & wr & a0) begin
 				i_n <= din;
 				state <= COMMAND_FORMAT_TRACK2;
@@ -961,9 +972,19 @@ always @(posedge clk_sys) begin
 
 			COMMAND_FORMAT_TRACK4:
 			if (~old_wr & wr & a0) begin
-				//i_d <= din;
-				m_status[UPD765_MAIN_EXM] <= 1;
-				state <= COMMAND_FORMAT_TRACK5;
+				i_d <= din;
+				{i_rtrack, i_write, i_rw_deleted} <= 3'b010;
+				if (~motor[ds0] | ~ready[ds0] | ~image_ready[ds0] | image_wp[ds0] | (hds & ~image_sides[ds0])) begin
+					status[0] <= (motor[ds0] & ready[ds0] & image_ready[ds0] & image_wp[ds0]) ? 8'h40 : 8'h48;
+					status[1] <= (motor[ds0] & ready[ds0] & image_ready[ds0] & image_wp[ds0]) ? 8'h02 : 8'h00;
+					status[2] <= 0;
+					state <= COMMAND_READ_RESULTS;
+				end else begin
+					i_format <= 1;
+					m_status[UPD765_MAIN_RQM] <= 0;
+					i_command <= COMMAND_FORMAT_TRACK5;
+					state <= COMMAND_RELOAD_TRACKINFO;
+				end
 			end
 
 			COMMAND_FORMAT_TRACK5:
@@ -973,6 +994,9 @@ always @(posedge clk_sys) begin
 				status[1] <= 0;
 				status[2] <= 0;
 				state <= COMMAND_READ_RESULTS;
+			end else if (~m_status[UPD765_MAIN_RQM]) begin
+				m_status[UPD765_MAIN_EXM] <= 1;
+				m_status[UPD765_MAIN_RQM] <= 1;
 			end else	if (~old_wr & wr & a0) begin
 				i_c <= din;
 				state <= COMMAND_FORMAT_TRACK6;
@@ -993,6 +1017,12 @@ always @(posedge clk_sys) begin
 			COMMAND_FORMAT_TRACK8:
 			if (~old_wr & wr & a0) begin
 				i_n <= din;
+				m_status[UPD765_MAIN_RQM] <= 0;
+				state <= COMMAND_RW_DATA_EXEC1;
+			end
+
+			COMMAND_FORMAT_TRACK9:
+			if (~sd_busy) begin
 				i_sc <= i_sc - 1'd1;
 				i_r <= i_r + 1'd1;
 				state <= COMMAND_FORMAT_TRACK5;

@@ -10,7 +10,7 @@ program `junetd`, a jego dyskami są dwa katalogi na karcie SD.
 1. Uruchom `elwro800_network` z menu Scripts (potrzebny jest internet). Skrypt pobiera i sprawdza `junetd`, systemy CP/J dla stacji
    uczniowskiej, dyski startowe i `SPEC.COM`. Dopisuje też jeden wiersz do `/media/fat/linux/user-startup.sh` (starą wersję
    zostawia jako `user-startup.sh.before-elwro`) i od razu uruchamia sieć.
-2. Włóż do stacji 1 dysk `Dyski/Siec - start CP-J 2.23.dsk` albo `2.24`. `Numer w sieci JUNET` zostaw na 1.
+2. Włóż do stacji 1 dysk `Dyski/Siec - start CP-J 2.23.dsk` albo `2.24`. `JUNET number` zostaw na 1.
 3. Uruchom CP/J jak zwykle: Ctrl, lewy Alt+6, Enter.
 
 Ponowne uruchomienie skryptu aktualizuje program. Aby wyłączyć sieć, usuń z `user-startup.sh` wiersz z `junetd_watcher.sh`.
@@ -23,7 +23,7 @@ Ponowne uruchomienie skryptu aktualizuje program. Aby wyłączyć sieć, usuń z
 Wiele programów CP/J (Pascal, BASIC, COLOR, VEDIT, VCALC, BACKUP i inne) ma wpisane na stałe adresy CP/J 2.23 i zawieszało
 oryginalny system 2.24. Dlatego dysk startowy 2.24 umieszcza dawną tablicę BIOS-u i bajty kolorów pod starymi adresami, a 13 znaków
 czcionki przenosi w inne miejsce. Dzięki temu oryginalne programy działają bez zmian. CP/J 2.24 używał też jednej komórki pamięci do dwóch
-celów, przez co GSJ znikał z pamięci; to również jest poprawione.
+celów, przez co GSJ znikał z pamięci, i nigdy nie włączał silnika stacji `D:`. Oba błędy są poprawione.
 
 `GSJ.COM` i `NOGSJ.COM` szukają ponadto modułu systemu na stałej stronie pamięci, więc skrypt instaluje naprawione kopie, które działają
 w obu wersjach. Na dysku systemowym są oryginały: tych dwóch z niego nie kopiuj. Zmiany opisują `tools/make_network.py`

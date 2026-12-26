@@ -92,8 +92,8 @@ Jeśli masz własne zrzuty ROM-ów, połącz trzy części po 8 KB w tej kolejno
 |---|---|
 | Pisać w BASIC-u | uruchom rdzeń i pisz; `P` daje PRINT, `J` daje LOAD |
 | Zobaczyć, co robią klawisze | naciśnij **F1** |
-| Uruchomić CP/J | włóż dysk systemowy do stacji 1 (F12, `Dyskietka w stacji 1`), potem Ctrl, lewy Alt+6, Enter |
-| Wczytać taśmę | F12, `Wczytaj tasme`, potem wpisz `LOAD ""` |
+| Uruchomić CP/J | włóż dysk systemowy do stacji 1 (F12, `Floppy drive 1`), potem Ctrl, lewy Alt+6, Enter |
+| Wczytać taśmę | F12, `Load tape`, potem wpisz `LOAD ""` |
 | Wczytać program z dysku w BASIC-u | `LOAD *"nazwa"` |
 | Uruchomić program ZX Spectrum z CP/J | `SPEC nazwa` (wymaga sieci) |
 | Wrócić do BASIC-a | F12, `Reset` |

@@ -78,6 +78,10 @@ def main(a):
             if s[at(x) : at(x) + 2] != w(0xDFAE):
                 sys.exit("nieznana wersja systemu CP/J 2.24")
             s[at(x) : at(x) + 2] = w(0xD00A)
+        # Drive D: never started its motor: the BIOS works out the motor bit (AND 1; INC A) and then overwrites it with LD A,1.
+        if s[at(0xD289) : at(0xD28E)] != bytes.fromhex("e6013c3e01"):
+            sys.exit("nieznana wersja systemu CP/J 2.24")
+        s[at(0xD28C) : at(0xD28E)] = b"\0\0"
         once = compatible(s, at)
     # DI; LD SP,0100; LD HL,0120; LD DE,address; LD BC,length; LDIR; JP start
     loader = b"\xf3\x31" + w(0x100) + b"\x21" + w(0x120) + b"\x11" + w(address) + b"\x01" + w(len(s)) + b"\xed\xb0\xc3" + w(start)

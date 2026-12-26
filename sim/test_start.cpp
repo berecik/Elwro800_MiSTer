@@ -1,6 +1,6 @@
 // test_start: runs the core with the original ROM and saves the picture as PPM.
 // Usage: test_start boot.rom result.ppm frames [text]   ('text' = keys: a-z 0-9 space, | = Enter, ^ = Ctrl, @ = left Alt+next, ~ = Shift+next, % = Ctrl+next, ? = F1; IBM PC layout)
-// Variables: OWNVECTORS=1 = IM 2 vectors from the Elwro ROM; DISKA, DISKB = floppy images; NUMBER = JUNET number; TAPE = .tap/.tzx file, FAST=1; JOY1, JOY2, JOYMODE1, JOYMODE2 (joysticks pressed from frame JOYFROM); START = TAP/TZX/SNA/Z80 file started through the network, TAPES = tape folder for SPEC.COM.
+// Variables: OWNVECTORS=1 = IM 2 vectors from the Elwro ROM; DISKA, DISKB = floppy images; NUMBER = JUNET number; TAPE = .tap/.tzx file, FAST=1; DUMPB = file for floppy 2 after the run; JOY1, JOY2, JOYMODE1, JOYMODE2 (joysticks pressed from frame JOYFROM); START = TAP/TZX/SNA/Z80 file started through the network, TAPES = tape folder for SPEC.COM.
 #include "Velwro800.h"
 #include "verilated.h"
 #include "verilated_save.h"
@@ -313,6 +313,11 @@ int main(int argc, char **argv) {
 	f = fopen(argv[2], "wb");
 	fprintf(f, "P6\n%d %d\n255\n", w, h);
 	fwrite(o.data(), 1, w * h * 3, f);
+	if (getenv("DUMPB")) { // floppy 2 after the run
+		FILE *d = fopen(getenv("DUMPB"), "wb");
+		fwrite(floppy[1].data(), 1, floppy[1].size(), d);
+		fclose(d);
+	}
 	fclose(f);
 	printf("obraz %dx%d, klatek %d\n", w, h, frames);
 	return 0;
