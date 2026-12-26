@@ -319,6 +319,7 @@ always @(posedge clk_sys) if(ce_half) begin
 		rd_req   <= 0;
 		audio_out<= 1;
 		tzx_skip_block <= 0;
+		tick     <= 0;    // a pulse left from the previous tape would invert the signal
 	end else if(ce) begin
 
 		old_stdload <= stdload;

@@ -40,6 +40,7 @@ Press F12 to open it.
 | Filtr obrazu (Brak ...) | picture filter (none ...) |
 | Klawiatura | keyboard: IBM PC (programmer's) or original (typist's) |
 | Joystick 1 / 2 | Kempston, Sinclair 6-0, Sinclair 1-5, Kursory (cursor keys) |
+| Przerwania jak w Spectrum (Tak / Nie) | Spectrum-style interrupts (yes / no): many Spectrum demos need `Tak`; `Nie` is exactly like the real Elwro |
 | Numer w sieci JUNET | network number: keep 1 for SD card folders |
 | Reset | restart the computer |
 
@@ -96,6 +97,9 @@ sending to the network, answer `n`.
 
 TAP files load fast. If a program does not load, set `Szybkie wczytywanie TAP` to `Nie` and try again at normal speed. Saving to
 tape and TZX blocks 18 and 19 are not supported. Programs for the ZX Spectrum 128 do not work.
+
+If a Spectrum program stops or restarts the computer, check that `Przerwania jak w Spectrum` is set to `Tak`. A few programs cannot work,
+because they use the letter shapes or other data from the original Spectrum ROM.
 
 With the network installed there is a quicker way: [the SPEC command](JUNET.md#zx-spectrum-programs-spec).
 

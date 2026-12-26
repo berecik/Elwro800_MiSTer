@@ -18,7 +18,13 @@ Ponowne uruchomienie skryptu aktualizuje program. Aby wyłączyć sieć, usuń z
 | Wersja | Grafika GSJ | Lokalne stacje |
 |---|---|---|
 | CP/J 2.23 | działa | brak |
-| CP/J 2.24 | zawiesza się | `C:` i `D:` |
+| CP/J 2.24 | działa z naprawionymi plikami (niżej) | `C:` i `D:` |
+
+Oryginalne GSJ i Pascal mają wpisane na stałe adresy CP/J 2.23, a CP/J 2.24 używał jednej komórki pamięci do dwóch celów. Dlatego w 2.24
+GSJ się zawieszał, a wyjście z Pascala zawieszało komputer. Dysk startowy 2.24 oraz programy `GSJ.COM` i `NOGSJ.COM`, które instaluje
+skrypt, są naprawione i działają w obu wersjach. Na dysku systemowym zostały programy oryginalne, więc tych dwóch z niego nie kopiuj.
+Pascala (`PASCAL.COM`) nie ma w zestawie; własną kopię naprawi `tools/fix_cpj224.py KATALOG_Z_ORYGINALAMI NOWY_KATALOG`.
+`COLOR.COM` i `PRINTER.COM` nadal działają tylko w 2.23.
 
 ## Katalogi
 
@@ -27,7 +33,7 @@ Ponowne uruchomienie skryptu aktualizuje program. Aby wyłączyć sieć, usuń z
 | `A:` | `Siec/Dysk A` | tylko odczyt |
 | `B:` | `Siec/Dysk B` | odczyt i zapis |
 
-Po instalacji na `A:` jest tylko `SPEC.COM`. Aby mieć tam narzędzia CP/J, wypakuj na komputerze dysk systemowy i skopiuj pliki do
+Po instalacji na `A:` są `SPEC.COM`, `GSJ.COM` i `NOGSJ.COM`. Aby mieć tam narzędzia CP/J, wypakuj na komputerze dysk systemowy i skopiuj pliki do
 `Dysk A` (na przykład przez Sambę lub FTP):
 
     python3 tools/cpj.py "CP-J 2.23 - system i narzedzia.dsk" katalog

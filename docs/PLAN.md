@@ -9,7 +9,7 @@ State on 26 December 2026. "Works" means checked on a real MiSTer unless the tab
 | 0 | Reference: CP/J running in an emulator, network speed read from the schematics | done (54.7 kbit/s) |
 | 1 | Simulation of the processor, memory, ports and picture | done; the start screen matches MAME |
 | 2 | Picture, keyboard with Polish letters, joysticks, sound, help under F1 | works; sound checked only in simulation |
-| 3 | TAP and TZX tapes, ZX Spectrum compatibility | partly: tapes load; a large run of demos is in progress |
+| 3 | TAP and TZX tapes, ZX Spectrum compatibility | tapes load, 394 demos checked on a real MiSTer; saving is missing |
 | 4 | Floppy drives and CP/J | works: start, reading and writing (PIP) |
 | 5 | JUNET, reading: CP/J starts over the network from SD card folders | works (CP/J 2.23 and 2.24) |
 | 6 | JUNET, writing, and ZX Spectrum programs (`SPEC`) | works, snapshots included |
@@ -30,5 +30,5 @@ An idea for later: two MiSTers, or a MiSTer and an emulator, in one JUNET networ
 ## Known limits
 
 - Effects that count clock cycles may look different from a ZX Spectrum.
-- No tape saving, printer, light pen or Spectrum-type network.
-- CP/J 2.23 on the network has no local drives; 2.24 has them, but GSJ graphics hang in it.
+- No tape saving, light pen or Spectrum-type network. The printer is only simulated as ready; its output is lost.
+- CP/J 2.23 on the network has no local drives; 2.24 has them. `COLOR.COM` and `PRINTER.COM` work only in 2.23.

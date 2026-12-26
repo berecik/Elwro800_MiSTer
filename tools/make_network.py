@@ -23,6 +23,16 @@ def main(a):
     if v == "2.23":
         s[0x27EE] = 2  # teacher number (DFEE): random in the file
     w = lambda x: x.to_bytes(2, "little")
+    if v == "2.24":
+        # The BIOS keeps its "busy" flag at DFAE, but the CCP reads the list of resident modules (RSX) from the same address, so GSJ graphics
+        # could not stay in memory. The flag moves to D00A: the zero in LD (0038),A of the cold start, which never runs again.
+        at = lambda x: x - address
+        if s[at(0xD008) : at(0xD00B)] != b"\x32\x38\x00":
+            sys.exit("nieznana wersja systemu CP/J 2.24")
+        for x in (0xD643, 0xD649, 0xD6D4, 0xD96F, 0xD976, 0xD9A2, 0xDCE1):
+            if s[at(x) : at(x) + 2] != w(0xDFAE):
+                sys.exit("nieznana wersja systemu CP/J 2.24")
+            s[at(x) : at(x) + 2] = w(0xD00A)
     # DI; LD SP,0100; LD HL,0120; LD DE,address; LD BC,length; LDIR; JP start
     loader = (
         b"\xf3\x31"

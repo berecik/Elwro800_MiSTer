@@ -14,7 +14,7 @@ Budowa komputera i to, jak odtwarza ją rdzeń. Źródła: opis techniczny Elwro
 | Taśma | gniazdo magnetofonu | pliki TAP i TZX, tylko odczyt |
 | Dyskietka | i8272 / uPD765, 2 stacje, 720 KB: 80 ścieżek, 2 strony, 9 sektorów po 512 bajtów | obrazy DSK |
 | Sieć | 8251A (JUNET) oraz prosta sieć zgodna ze Spectrum | tylko JUNET, zobacz [JUNET.pl.md](JUNET.pl.md) |
-| Reszta | 8255: joystick Kempston i drukarka Centronics | tylko joystick |
+| Reszta | 8255: joystick Kempston i drukarka Centronics | joystick; drukarka jest zawsze gotowa, ale wydruk przepada |
 
 ## Pamięć (port F7)
 
@@ -50,6 +50,9 @@ Dekodery w `rtl/maps.sv` są sprawdzane z oryginalnymi PROM-ami dla każdego adr
 ## Różnice wobec ZX Spectrum
 
 - Obraz nigdy nie wstrzymuje procesora, więc programy liczące takty dla efektów na ramce lub w kolorach mogą wyglądać inaczej.
+- ROM Spectrum ma nieużywany obszar pełen bajtów FFh (386Eh-3CFFh) i wiele programów trzyma tam tablicę przerwań. Elwro ma w tym miejscu
+  własny kod, więc na prawdziwym komputerze takie programy zawodzą. Rdzeń zwraca tam FFh, ale tylko wtedy, gdy procesor czyta wektor
+  przerwania. Wyłącza to opcja menu `Przerwania jak w Spectrum`.
 - Nie ma pamięci 128K ani układu dźwiękowego AY.
 - Nie ma trybów graficznych Timexa. 64 kolumny w CP/J rysuje program czcionką 4x8.
 - Dodatkowe klawisze dają polskie litery i polecenia, a ROM zna polecenia dyskowe.

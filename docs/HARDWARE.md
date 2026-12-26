@@ -14,7 +14,7 @@ How the machine is built and how the core reproduces it. Sources: Elwro's techni
 | Tape | connector for a cassette recorder | TAP and TZX files, reading only |
 | Floppy | i8272 / uPD765, 2 drives, 720 KB: 80 tracks, 2 sides, 9 sectors of 512 bytes | DSK images |
 | Network | 8251A (JUNET), plus a simple Spectrum-compatible network | JUNET only, see [JUNET.md](JUNET.md) |
-| Other | 8255: Kempston joystick and Centronics printer | joystick only |
+| Other | 8255: Kempston joystick and Centronics printer | joystick; the printer is always ready, but the printout is lost |
 
 ## Memory (port F7)
 
@@ -50,6 +50,9 @@ The decoders in `rtl/maps.sv` are checked against the original PROMs for every a
 ## What differs from a ZX Spectrum
 
 - The processor is never held up by the picture, so programs that count clock cycles for border or color effects may look different.
+- The Spectrum ROM has an unused area full of FFh bytes (386Eh-3CFFh), and many programs keep their interrupt table there. The Elwro has its
+  own code in that place, so such programs fail on the real computer. The core returns FFh there, but only while the processor reads an
+  interrupt vector. The menu option `Przerwania jak w Spectrum` turns this off.
 - There is no 128K memory and no AY sound chip.
 - There are no Timex graphics modes. The 64 columns of CP/J are drawn in software with a 4x8 font.
 - Extra keys send Polish letters and commands, and the ROM knows disk commands.

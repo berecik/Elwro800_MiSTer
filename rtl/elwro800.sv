@@ -11,6 +11,7 @@ module elwro800 #(parameter UART = 243)
 	input       [4:0] joy1, joy2,            // fire, up, down, left, right
 	input       [1:0] joy_mode1, joy_mode2,  // 0 Kempston, 1 Sinclair 6-0, 2 Sinclair 1-5, 3 cursor keys 5-8 and 0
 	input             kbd_original,          // keyboard layout: 0 = IBM PC, 1 = original
+	input             zx_vectors,            // IM 2 vectors from the ROM as on the ZX Spectrum
 	input       [5:0] net_number,            // JUNET computer number
 	// tape deck: TAP or TZX file
 	input             tape_load, tape_we, tape_tzx,    // file download, byte write, file type
@@ -98,6 +99,13 @@ tape_deck tape_deck
 	.do_en(tape_en), .do_cpu(tape_do), .ear, .sound(tape_sound), .playing(tape_playing), .too_big(tape_too_big)
 );
 
+// Many ZX Spectrum programs point their IM 2 vector at 386E-3CFF, which is filled with FF in the Spectrum ROM.
+// The Elwro has its own code there, so with this option a vector fetch (and nothing else) reads FF from that area.
+// Between the interrupt acknowledge and the next opcode fetch, the CPU reads memory only for the vector.
+reg  vector = 0;
+always @(posedge clk) if (reset) vector <= 0; else if (!m1_n) vector <= ~iorq_n | (vector & mreq_n);
+wire zx_vector = zx_vectors & vector & m1_n & ~boot & ~reloc & ~f7q1 & (a >= 16'h386E) & (a <= 16'h3CFF);
+
 wire [7:0] kbd_data;
 wire       help_on;
 // joysticks: Kempston through the 8255, the others as keys
@@ -117,11 +125,12 @@ always @* begin
 	cpu_di = 8'hFF;
 	if (!iorq_n && !rd_n) begin
 		if (p_fe)        cpu_di = number_sel ? {2'b11, ~net_number} : {kbd_data[7], ear, kbd_data[5:0]};
-		else if (p_8255) cpu_di = (a[1:0] == 3) ? {3'b000, kempston} : 8'h00;
+		// port DD bit 0: the printer took the character. There is no printer, but without this LPRINT would wait forever.
+		else if (p_8255) cpu_di = (a[1:0] == 3) ? {3'b000, kempston} : (a[1:0] == 1) ? 8'h01 : 8'h00;
 		else if (p_fdc)  cpu_di = fdc_do;
 		else if (p_8251) cpu_di = net_do;
 	end
-	else if (!mreq_n)    cpu_di = (reloc && f7q1 && !boot && !m1_n && a == 16'h0066) ? 8'hDF : tape_en ? tape_do : ram ? ram_do : rom_do;
+	else if (!mreq_n)    cpu_di = (reloc && f7q1 && !boot && !m1_n && a == 16'h0066) ? 8'hDF : zx_vector ? 8'hFF : tape_en ? tape_do : ram ? ram_do : rom_do;
 end
 
 // port F1: 0-1 motors, 2 TC, 3 run (0 = controller reset)

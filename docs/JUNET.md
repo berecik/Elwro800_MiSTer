@@ -18,7 +18,13 @@ Run the script again to update. To turn the network off, remove the line with `j
 | Version | GSJ graphics | Local drives |
 |---|---|---|
 | CP/J 2.23 | work | none |
-| CP/J 2.24 | hang | `C:` and `D:` |
+| CP/J 2.24 | work with the repaired files (see below) | `C:` and `D:` |
+
+The original GSJ and Pascal contain fixed addresses of CP/J 2.23, and CP/J 2.24 used one memory cell for two things. In 2.24 GSJ therefore
+hung, and leaving Pascal crashed the computer. The start disk 2.24 and the programs `GSJ.COM` and `NOGSJ.COM` installed by the script are
+repaired; they work in both versions. The system disk keeps the original programs, so do not copy these two from it. Pascal (`PASCAL.COM`)
+is not included; `tools/fix_cpj224.py FOLDER_WITH_ORIGINALS NEW_FOLDER` repairs your own copy.
+`COLOR.COM` and `PRINTER.COM` still work only in 2.23.
 
 ## Folders
 
@@ -27,7 +33,7 @@ Run the script again to update. To turn the network off, remove the line with `j
 | `A:` | `Siec/Dysk A` | read only |
 | `B:` | `Siec/Dysk B` | read and write |
 
-After installation `A:` holds only `SPEC.COM`. To have the CP/J tools there, unpack the system disk on a PC and copy the files to `Dysk A`
+After installation `A:` holds `SPEC.COM`, `GSJ.COM` and `NOGSJ.COM`. To have the CP/J tools there, unpack the system disk on a PC and copy the files to `Dysk A`
 (over Samba or FTP, for example):
 
     python3 tools/cpj.py "CP-J 2.23 - system i narzedzia.dsk" folder

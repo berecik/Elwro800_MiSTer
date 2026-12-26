@@ -71,7 +71,7 @@ assign sound = ear;
 
 // fast loading: 05CA: JR $ (waits for a byte), LD L,byte, then NOPs
 wire ld1 = a >= 16'h05CA && a < 16'h05D8 && rom && turbo;
-wire ld2 = a >= 16'h056C && a < 16'h058F && rom && turbo;    // without looking for the pilot tone and sync
+wire ld2 = a >= 16'h056C && a < 16'h059F && rom && turbo;    // without looking for the pilot tone and sync pulses (the end of the tape signal looked like a sync pulse)
 reg  [7:0] jr_offset = 8'hFE, ld_byte = 8'hFF;
 // automatic LOAD "": the WAIT-KEY1 loop (15DE) gets LD A,char / SCF, followed by the ROM's own RET C
 reg  [2:0] type_cnt = 0;
@@ -85,6 +85,7 @@ reg  [8:0] ld_gap = '1;
 reg  [7:0] ld_b;
 reg  [3:0] ld_count;
 reg        old_m1, old_fe;
+reg [22:0] starved = 0;    // fast loading: how long the ROM has been waiting for a byte
 assign     loader = ld_count > 10 && ~&ld_gap;
 always @(posedge clk) begin
 	old_m1 <= m1;
@@ -103,6 +104,9 @@ always @(posedge clk) begin
 		else wait_byte <= 0;
 		if (!ld1) jr_offset <= 8'hFE;
 	end
+	// no byte for 2.4 s (a block shorter than its header says): back to the ROM code, which then reports a tape error
+	if (!turbo || byte_valid) starved <= 0; else if (ce && !(&starved)) starved <= starved + 1'd1;
+	if (m1 && !old_m1 && a == 16'h05CA && &starved) turbo <= 0;
 	// a game's own loader: frequent reads of FE with B changing by 1
 	old_fe <= fe_rd;
 	if (ce && ~&ld_gap) ld_gap <= ld_gap + 1'd1;

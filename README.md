@@ -27,7 +27,7 @@ ZX Spectrum, the CP/J disk system (a relative of CP/M 2.2) and the JUNET school 
 | Joysticks | Kempston, Sinclair and cursor modes |
 | Tapes (TAP, TZX) | load; saving is not supported |
 | JUNET: SD card folders as CP/J disks | works, reading and writing |
-| ZX Spectrum 48K tapes and snapshots from the SD card (`SPEC`) | works; a large compatibility test is in progress |
+| ZX Spectrum 48K tapes and snapshots from the SD card (`SPEC`) | works; almost all of 394 demos tried on a real MiSTer run |
 | Beeper and tape sound | checked only in simulation |
 
 The core needs no SDRAM module.

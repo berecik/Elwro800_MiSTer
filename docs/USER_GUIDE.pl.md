@@ -39,6 +39,7 @@ Otwiera je F12.
 | Proporcje obrazu, Filtr obrazu | wygląd obrazu |
 | Klawiatura | IBM PC (programisty) albo oryginalna (maszynistki) |
 | Joystick 1 / 2 | Kempston, Sinclair 6-0, Sinclair 1-5, Kursory |
+| Przerwania jak w Spectrum | wiele dem ze Spectrum wymaga `Tak`; `Nie` działa dokładnie tak jak prawdziwe Elwro |
 | Numer w sieci JUNET | dla katalogów z karty SD zostaw 1 |
 | Reset | uruchamia komputer od nowa |
 
@@ -95,6 +96,9 @@ do sieci, odpowiedz `n`.
 
 Pliki TAP wczytują się szybko. Jeśli program się nie wczytuje, ustaw `Szybkie wczytywanie TAP` na `Nie` i spróbuj ze zwykłą
 szybkością. Zapis na taśmę oraz bloki TZX 18 i 19 nie są obsługiwane. Programy dla ZX Spectrum 128 nie działają.
+
+Jeśli program ze Spectrum zatrzymuje się albo uruchamia komputer od nowa, sprawdź, czy `Przerwania jak w Spectrum` jest ustawione na
+`Tak`. Kilka programów nie może działać, bo korzysta z kształtów liter lub innych danych z oryginalnego ROM-u Spectrum.
 
 Po zainstalowaniu sieci jest szybszy sposób: [polecenie SPEC](JUNET.pl.md#programy-zx-spectrum-spec).
 

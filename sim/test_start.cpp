@@ -1,6 +1,6 @@
 // test_start: runs the core with the original ROM and saves the picture as PPM.
-// Usage: test_start boot.rom result.ppm frames [text]   ('text' = keys: a-z 0-9 space, | = Enter, ^ = Ctrl, @ = left Alt+next, ~ = Shift+next, ? = F1; IBM PC layout)
-// Variables: DISKA, DISKB = floppy images; NUMBER = JUNET number; TAPE = .tap/.tzx file, FAST=1; JOY1, JOY2, JOYMODE1, JOYMODE2 (joysticks pressed from frame JOYFROM); START = TAP/TZX/SNA/Z80 file started through the network, TAPES = tape folder for SPEC.COM.
+// Usage: test_start boot.rom result.ppm frames [text]   ('text' = keys: a-z 0-9 space, | = Enter, ^ = Ctrl, @ = left Alt+next, ~ = Shift+next, % = Ctrl+next, ? = F1; IBM PC layout)
+// Variables: OWNVECTORS=1 = IM 2 vectors from the Elwro ROM; DISKA, DISKB = floppy images; NUMBER = JUNET number; TAPE = .tap/.tzx file, FAST=1; JOY1, JOY2, JOYMODE1, JOYMODE2 (joysticks pressed from frame JOYFROM); START = TAP/TZX/SNA/Z80 file started through the network, TAPES = tape folder for SPEC.COM.
 #include "Velwro800.h"
 #include "verilated.h"
 #include "verilated_save.h"
@@ -120,6 +120,7 @@ int main(int argc, char **argv) {
 	t->reset = 1;
 	t->net_number = getenv("NUMBER") ? atoi(getenv("NUMBER")) : 0;
 	t->kbd_original = envInt("ORIGINAL");
+	t->zx_vectors = !envInt("OWNVECTORS");
 	t->joy1 = t->joy2 = 0;
 	t->joy_mode1 = envInt("JOYMODE1");
 	t->joy_mode2 = envInt("JOYMODE2");
@@ -154,6 +155,7 @@ int main(int argc, char **argv) {
 			t->joy_mode1 = envInt("JOYMODE1");
 			t->joy_mode2 = envInt("JOYMODE2");
 			t->kbd_original = envInt("ORIGINAL");
+			t->zx_vectors = !envInt("OWNVECTORS");
 		}
 	if (const char *p = getenv("NET")) { // NET=folder of disk A[,folder of disk B], CCP=file of 1700h bytes
 		net = new Network;
@@ -229,8 +231,8 @@ int main(int argc, char **argv) {
 		int n = 190;
 		int sym = 0;
 		for (char ch : std::string(argv[4])) {
-			if (ch == '@' || ch == '~') {
-				sym = ch == '@' ? 0x11 : 0x12;
+			if (ch == '@' || ch == '~' || ch == '%') {
+				sym = ch == '@' ? 0x11 : ch == '~' ? 0x12 : 0x14;
 				plan.push_back({ n, sym, true });
 				n += 4;
 				continue;
