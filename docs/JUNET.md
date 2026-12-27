@@ -90,7 +90,7 @@ After installation `A:` holds `SPEC.COM`, `FUJI.COM`, `TERM.COM`, `WEBGET.COM`, 
   your version.
 - TNFS has no encryption and no passwords here, and the files come from other people's servers.
 
-This is only the file server part of FujiNet. Disk images and programs made for FujiNet on other computers do not work on the Elwro.
+More about it: [FujiNet guide](FUJINET.md). This is only the file server part of FujiNet. Disk images and programs made for FujiNet on other computers do not work on the Elwro.
 
 ## Terminal for CP/J: TERM
 
@@ -122,13 +122,8 @@ address. The connection has no password and no encryption. It is open only while
 
 ## CP/M programs for FujiNet
 
-The core has the ports of the FujiNet S-100 card (A0-A3), so CP/M programs built with the official
-[fujinet-lib](https://github.com/FujiNetWIFI/fujinet-lib) (`s100-cpm`) find FujiNet by themselves: web pages, TCP and UDP connections, JSON and more.
-
-- `elwro800_network` installs the FujiNet program in `Siec/FujiNet`; it starts together with `junetd`. Its settings page is `http://ADDRESS:8000`:
-  it has no password, so use it in a home network only.
-- `WEBGET http://host/path` is an example: it shows a page from the internet. Write `^` before a capital letter of the address (`^README`). Source: `junet/examples/webget.c`.
-- The core menu option "FujiNet and terminal" switches the ports off.
+The core has the ports of the FujiNet S-100 card, so CP/M programs built with the official `fujinet-lib` reach the internet. `WEBGET http://host/path` is
+an example. Settings, ports, writing programs and safety: [FujiNet guide](FUJINET.md).
 
 ## Problems
 

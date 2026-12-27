@@ -13,6 +13,7 @@ system CP/J (krewny CP/M 2.2) i szkolna sieć JUNET.
 |---|---|---|
 | Jak używać komputera: BASIC, klawiatura, taśmy, CP/J | [Jak używać](docs/USER_GUIDE.pl.md) | [USER_GUIDE](docs/USER_GUIDE.md) |
 | Katalogi z karty SD w CP/J i uruchamianie programów ZX Spectrum | [Sieć JUNET](docs/JUNET.pl.md) | [JUNET](docs/JUNET.md) |
+| Internet: serwery plików, strony WWW, pisanie programów sieciowych | [FujiNet](docs/FUJINET.pl.md) | [FujiNet](docs/FUJINET.md) |
 | Historia Elwro 800 Junior | [Historia](docs/HISTORY.pl.md) | [HISTORY](docs/HISTORY.md) |
 | Sprzęt i to, jak odtwarza go rdzeń | [Sprzęt](docs/HARDWARE.pl.md) | [HARDWARE](docs/HARDWARE.md) |
 | Własne dyski CP/J | [Własne dyski](docs/DISKS.pl.md) | [DISKS](docs/DISKS.md) |

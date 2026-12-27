@@ -132,12 +132,13 @@ If the file `AUTOEXEC.BAT` is on A:, its commands run after CP/J starts from a f
 
 ### Comfortable text screen and the internet
 
-These need the network installed with `elwro800_network` from the Scripts menu ([details](JUNET.md)).
+These need the network installed with `elwro800_network` from the Scripts menu ([JUNET and TERM](JUNET.md), [FujiNet](FUJINET.md)).
 
 | Command | What it does |
 |---|---|
 | `TERM`, `TERM 0` | a large 80x25 text screen in 16 colors, and back; F11 switches the picture |
 | `FUJI` | finds, downloads and starts Spectrum programs from FujiNet (TNFS) servers |
+| `WEBGET` | shows a web page |
 | `SPEC` | starts Spectrum programs from the SD card |
 
 ## Programs on the system disk

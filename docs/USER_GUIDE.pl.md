@@ -132,12 +132,13 @@ Jeśli na A: jest plik `AUTOEXEC.BAT`, jego polecenia wykonują się po starcie 
 
 ### Wygodny ekran tekstowy i internet
 
-Potrzebna jest sieć zainstalowana poleceniem `elwro800_network` z menu Scripts ([szczegóły](JUNET.pl.md)).
+Potrzebna jest sieć zainstalowana poleceniem `elwro800_network` z menu Scripts ([JUNET i TERM](JUNET.pl.md), [FujiNet](FUJINET.pl.md)).
 
 | Polecenie | Działanie |
 |---|---|
 | `TERM`, `TERM 0` | duży ekran tekstowy 80x25 w 16 kolorach i powrót; F11 przełącza obraz |
 | `FUJI` | wyszukuje, pobiera i uruchamia programy Spectrum z serwerów FujiNet (TNFS) |
+| `WEBGET` | pokazuje stronę WWW |
 | `SPEC` | uruchamia programy Spectrum z karty SD |
 
 ## Programy na dysku systemowym

@@ -2,7 +2,7 @@
 
 [In English](PLAN.md) · [Powrót do README](../README.pl.md)
 
-Stan na 26 grudnia 2026. „Działa" znaczy: sprawdzone na prawdziwym MiSTerze, chyba że w tabeli napisano inaczej.
+Stan na 27 grudnia 2026. „Działa" znaczy: sprawdzone na prawdziwym MiSTerze, chyba że w tabeli napisano inaczej.
 
 | Etap | Cel | Stan |
 |---|---|---|

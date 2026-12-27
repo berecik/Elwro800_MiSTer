@@ -13,6 +13,7 @@ ZX Spectrum, the CP/J disk system (a relative of CP/M 2.2) and the JUNET school 
 |---|---|---|
 | How to use the computer: BASIC, keyboard, tapes, CP/J | [USER_GUIDE](docs/USER_GUIDE.md) | [Jak używać](docs/USER_GUIDE.pl.md) |
 | SD card folders in CP/J, and starting ZX Spectrum programs | [JUNET](docs/JUNET.md) | [Sieć JUNET](docs/JUNET.pl.md) |
+| Internet: file servers, web pages, writing network programs | [FujiNet](docs/FUJINET.md) | [FujiNet](docs/FUJINET.pl.md) |
 | History of the Elwro 800 Junior | [HISTORY](docs/HISTORY.md) | [Historia](docs/HISTORY.pl.md) |
 | Hardware and how the core reproduces it | [HARDWARE](docs/HARDWARE.md) | [Sprzęt](docs/HARDWARE.pl.md) |
 | Making your own CP/J disks | [DISKS](docs/DISKS.md) | [Własne dyski](docs/DISKS.pl.md) |

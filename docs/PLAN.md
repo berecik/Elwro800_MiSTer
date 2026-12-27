@@ -2,7 +2,7 @@
 
 [Po polsku](PLAN.pl.md) · [Back to the README](../README.md)
 
-State on 26 December 2026. "Works" means checked on a real MiSTer unless the table says otherwise.
+State on 27 December 2026. "Works" means checked on a real MiSTer unless the table says otherwise.
 
 | Stage | Goal | State |
 |---|---|---|

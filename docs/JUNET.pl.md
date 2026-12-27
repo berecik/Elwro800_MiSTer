@@ -91,6 +91,8 @@ Po instalacji na `A:` są `SPEC.COM`, `FUJI.COM`, `TERM.COM`, `WEBGET.COM`, `GSJ
 
 To tylko ta część FujiNet, która dotyczy serwerów plików. Obrazy dysków i programy FujiNet dla innych komputerów na Elwro nie działają.
 
+Więcej: [przewodnik FujiNet](FUJINET.pl.md).
+
 ## Terminal dla CP/J: TERM
 
 ![Terminal](img/term.png)
@@ -121,13 +123,8 @@ Połączenie nie ma hasła ani szyfrowania. Jest otwarte tylko wtedy, gdy dział
 
 ## Programy CP/M dla FujiNet
 
-Rdzeń ma porty karty FujiNet dla S-100 (A0-A3), więc programy CP/M zbudowane z oficjalną biblioteką
-[fujinet-lib](https://github.com/FujiNetWIFI/fujinet-lib) (`s100-cpm`) same znajdują FujiNet: strony WWW, połączenia TCP i UDP, JSON i inne.
-
-- `elwro800_network` instaluje program FujiNet w `Siec/FujiNet`; uruchamia się on razem z `junetd`. Jego strona z ustawieniami:
-  `http://ADRES:8000`. Nie ma hasła, więc używaj jej tylko w domowej sieci.
-- Przykład: `WEBGET http://host/sciezka` pokazuje stronę z internetu. Przed wielką literą adresu napisz `^` (`^README`). Źródło: `junet/examples/webget.c`.
-- Porty wyłącza opcja menu rdzenia „FujiNet and terminal".
+Rdzeń ma porty karty FujiNet S-100, więc programy CP/M zbudowane z oficjalną biblioteką `fujinet-lib` mają dostęp do internetu. Przykładem jest
+`WEBGET http://adres/plik`. Ustawienia, porty, własne programy i bezpieczeństwo: [przewodnik FujiNet](FUJINET.pl.md).
 
 ## Kłopoty
 
