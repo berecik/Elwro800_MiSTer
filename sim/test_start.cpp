@@ -1,10 +1,12 @@
 // test_start: runs the core with the original ROM and saves the picture as PPM.
-// Usage: test_start boot.rom result.ppm frames [text]   ('text' = keys: a-z 0-9 space, | = Enter, ^ = Ctrl, @ = left Alt+next, ~ = Shift+next, % = Ctrl+next, ? = F1; IBM PC layout)
+// Usage: test_start boot.rom result.ppm frames [text]   ('text' = keys: a-z 0-9 space, | = Enter, ^ = Ctrl, @ = left Alt+next, ~ = Shift+next, % = Ctrl+next, ? = F1, {hex} = PS/2 code, _ = 2 s pause; IBM PC layout)
 // Variables: OWNVECTORS=1 = IM 2 vectors from the Elwro ROM; DISKA, DISKB = floppy images; NUMBER = JUNET number; TAPE = .tap/.tzx file, FAST=1; DUMPB = file for floppy 2 after the run; JOY1, JOY2, JOYMODE1, JOYMODE2 (joysticks pressed from frame JOYFROM); START = TAP/TZX/SNA/Z80 file started through the network, TAPES = tape folder for SPEC.COM.
 #include "Velwro800.h"
+#include "Velwro800___024root.h"
 #include "verilated.h"
 #include "verilated_save.h"
 #include "../junet/network.h"
+#include "../junet/pipes.h"
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -44,14 +46,11 @@ static void sdCard() { // SD card: one byte in 2 clocks
 // UART to junetd: 61 clocks per bit, without the delays of Linux
 static Network *net;
 static std::vector<unsigned char> toBridge;
+static Pipes pipes; // FUJIPORT = TCP port of a FujiNet program, TERMPORT = port of the terminal
 static size_t toBridgePos;
 static void uart() {
 	static int rb = 0, rl, tb = 0, tl;
 	static unsigned rr, tr;
-	if (!net) {
-		t->net_rx = 1;
-		return;
-	}
 	if (!rb) {
 		if (!t->net_tx) {
 			rb = 1;
@@ -64,7 +63,7 @@ static void uart() {
 			rb++;
 			rl = 61;
 		} else {
-			net->receive(rr);
+			pipes.receive(rr);
 			rb = 0;
 		}
 	}
@@ -93,6 +92,7 @@ static void step() { // clk = 14 MHz: a pixel every 2 clocks, the CPU every 4
 	t->clk = 1;
 	t->eval();
 	tick++;
+	if (tick % 14000 == 0) pipes.step(); // every millisecond
 }
 static int keyCode(char c) {
 	static const char *z = "abcdefghijklmnopqrstuvwxyz0123456789 |";
@@ -117,6 +117,15 @@ static int envInt(const char *n) {
 int main(int argc, char **argv) {
 	if (argc < 4) return 2;
 	t = new Velwro800;
+	pipes.send = [](const std::vector<uint8_t> &b) { toBridge.insert(toBridge.end(), b.begin(), b.end()); };
+	pipes.junet = [](uint8_t c) {
+		if (net) net->receive(c);
+	};
+	Screen::now = [] { return (int64_t)(tick / 14000); }; // simulated milliseconds
+	pipes.fujiPort = envInt("FUJIPORT");
+	pipes.termPort = envInt("TERMPORT");
+	t->pipe_on = 1;
+	t->text_allowed = 1;
 	t->reset = 1;
 	t->net_number = getenv("NUMBER") ? atoi(getenv("NUMBER")) : 0;
 	t->kbd_original = envInt("ORIGINAL");
@@ -167,6 +176,10 @@ int main(int argc, char **argv) {
 		if (k != std::string::npos) net->disks[1] = std::make_unique<Disk>(s.substr(k + 1), true);
 		if (const char *q = getenv("CCP")) net->ccp = loadFile(q, 0x1700);
 		if (const char *q = getenv("CCP23")) net->ccp23 = loadFile(q, 0x1600);
+		if (const char *q = getenv("FUJI")) { // FUJI = server list for FUJI.COM; downloads go to disk B:
+			net->fuji = std::make_unique<Fuji>();
+			net->fuji->setup(net->disks[1] ? net->disks[1]->folder() : fs::path("/tmp"), q);
+		}
 		if (const char *q = getenv("START")) {
 			Tape y;
 			fputs(TapeIndex::loadPath(q, y).c_str(), stdout);
@@ -230,7 +243,27 @@ int main(int argc, char **argv) {
 	if (argc > 4) {
 		int n = 190;
 		int sym = 0;
-		for (char ch : std::string(argv[4])) {
+		std::string keys = argv[4];
+		for (size_t i = 0; i < keys.size(); i++) {
+			char ch = keys[i];
+			if (ch == '_') { // a pause of 2 seconds
+				n += 100;
+				continue;
+			}
+			if (ch == '{') { // {hex}: a key given by its PS/2 code
+				int k = strtol(keys.c_str() + i + 1, nullptr, 16);
+				i = keys.find('}', i);
+				if (i == std::string::npos) return 2;
+				plan.push_back({ n, k, true });
+				plan.push_back({ n + 6, k, false });
+				n += 12;
+				if (sym) {
+					plan.push_back({ n, sym, false });
+					n += 6;
+					sym = 0;
+				}
+				continue;
+			}
 			if (ch == '@' || ch == '~' || ch == '%') {
 				sym = ch == '@' ? 0x11 : ch == '~' ? 0x12 : 0x14;
 				plan.push_back({ n, sym, true });
@@ -313,6 +346,27 @@ int main(int argc, char **argv) {
 	f = fopen(argv[2], "wb");
 	fprintf(f, "P6\n%d %d\n255\n", w, h);
 	fwrite(o.data(), 1, w * h * 3, f);
+	if (const char *q = getenv("TEXTSHOT")) { // picture of the terminal screen
+		FILE *d = fopen(q, "wb");
+		fprintf(d, "P6 640 416 255\n");
+		while (!t->text_vs) step();
+		while (t->text_vs) step();
+		while (!t->text_vs) {
+			if (t->text_ce && t->text_de) {
+				fputc(t->text_r, d);
+				fputc(t->text_g, d);
+				fputc(t->text_b, d);
+			}
+			step();
+		}
+		printf("terminal screen: %s\n", t->text_on ? "on" : "off");
+		fclose(d);
+	}
+	if (const char *q = getenv("DUMPMEM")) { // the 64 KB of RAM after the run
+		FILE *d = fopen(q, "wb");
+		for (int i = 0; i < 65536; i++) fputc(t->rootp->elwro800__DOT__mem_ram__DOT__mem[i], d);
+		fclose(d);
+	}
 	if (getenv("DUMPB")) { // floppy 2 after the run
 		FILE *d = fopen(getenv("DUMPB"), "wb");
 		fwrite(floppy[1].data(), 1, floppy[1].size(), d);

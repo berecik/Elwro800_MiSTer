@@ -13,6 +13,8 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/u765.sv
 set_global_assignment -name VHDL_FILE rtl/tape/tzxplayer.vhd
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/tape/tape.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/tape/tape_deck.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/textscreen.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/pipe.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/junet.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/elwro800.sv
 set_global_assignment -name SDC_FILE Elwro800.sdc

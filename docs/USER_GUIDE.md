@@ -41,6 +41,8 @@ Press F12 to open it.
 | Joystick 1 / 2 | Kempston, Sinclair 6-0, Sinclair 1-5, Cursor |
 | Spectrum interrupts | many Spectrum demos need `Yes`; `No` is exactly like the real Elwro |
 | JUNET number | network number: keep 1 for SD card folders |
+| FujiNet and terminal | the added ports for FujiNet and `TERM`; `No` is exactly like the real Elwro |
+| Terminal screen | what is shown after `TERM`: the 80x25 terminal, or the Elwro picture (for a 15 kHz television) |
 | Reset | restart the computer |
 
 Settings are kept if you save them in the MiSTer system menu.
@@ -64,7 +66,7 @@ Settings are kept if you save them in the MiSTer system menu.
 
 The core has two layouts:
 
-- **IBM PC** (default): each key types what is printed on a PC keyboard.
+- **IBM PC** (default): each key types what is printed on a PC keyboard, including the numeric keypad.
 - **Original:** keys are placed as on the Elwro, Right Shift is SYMBOL SHIFT, and the numeric keypad 0-8 types Ę Ó Ś Ł Ź Ń Ą Ć Ż.
 
 ## BASIC
@@ -127,6 +129,16 @@ Ctrl+C returns to the system, Ctrl+S pauses and resumes output, and Ctrl+P switc
 Copy with PIP: `PIP B:=A:*.TXT` copies all TXT files from A: to B:, and `PIP NEW.TXT=OLD.TXT` makes a copy on the same disk.
 
 If the file `AUTOEXEC.BAT` is on A:, its commands run after CP/J starts from a floppy.
+
+### Comfortable text screen and the internet
+
+These need the network installed with `elwro800_network` from the Scripts menu ([details](JUNET.md)).
+
+| Command | What it does |
+|---|---|
+| `TERM`, `TERM 0` | a large 80x25 text screen in 16 colors, and back; F11 switches the picture |
+| `FUJI` | finds, downloads and starts Spectrum programs from FujiNet (TNFS) servers |
+| `SPEC` | starts Spectrum programs from the SD card |
 
 ## Programs on the system disk
 

@@ -1,0 +1,17 @@
+start 8ddd5b35c7ce096c
+keys 506e600f380b8c0d
+keys_shift aeceb6fba0945955
+keypad 0d3be456b99b8356
+keys_original 80c65e28cce52229
+help_basic 53a29b1b7089147f
+sound 2fac1e16a9e28673
+joy_kempston 311f404772deecfd
+joy_sinclair 0295d98a8908d534
+tape_tap 98a60bdd8c3e6216
+tape_tzx 98a60bdd8c3e6216
+tape_fast 98a60bdd8c3e6216
+tape_network 98a60bdd8c3e6216
+cpj_dir 9ff15b203cbc2fa3
+help_cpj 63d833b50f16f4b0
+net_223 5f892ec6c48ac351
+net_224 e9006f92b832d137

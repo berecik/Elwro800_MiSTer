@@ -1,7 +1,7 @@
 // The JUNET protocol on the teacher's side (number 2). Bytes from the bridge in the core enter through receive(), replies leave through send.
 #pragma once
 #include "disk.h"
-#include "tapes.h"
+#include "fuji.h"
 #include <cstdarg>
 #include <functional>
 #include <memory>
@@ -55,6 +55,16 @@ class Network {
 			waiting = NOTHING;
 		}
 	}
+	void sendText(uint8_t flag, std::string o) { // reply for SPEC.COM and FUJI.COM: a flag and a text ending with $
+		o.resize(std::min<size_t>(o.size(), 900));
+		for (auto &c : o)
+			if (c == '$') c = 'S';
+		o += '$';
+		Bytes b = { 0x0F, (uint8_t)((o.size() + 1) & 255), (uint8_t)((o.size() + 1) >> 8), flag };
+		b.insert(b.end(), o.begin(), o.end());
+		sendFrame(b);
+		waiting = NOTHING;
+	}
 	void reply(Bytes b, uint8_t result = 0) {
 		data = std::move(b);
 		pos = 0;
@@ -107,15 +117,17 @@ class Network {
 			for (size_t i = 6; i < r.size() && r[i]; i++) q += (char)(r[i] & 127);
 			Tape found;
 			std::string o = findTape ? findTape(q, found) : "Brak spisu tasm.\r\n";
-			o.resize(std::min<size_t>(o.size(), 900));
-			for (auto &c : o)
-				if (c == '$') c = 'S';
-			o += '$';
-			Bytes b = { 0x0F, (uint8_t)((o.size() + 1) & 255), (uint8_t)((o.size() + 1) >> 8), (uint8_t)!found.data.empty() };
-			b.insert(b.end(), o.begin(), o.end());
-			sendFrame(b);
-			waiting = NOTHING;
+			sendText(!found.data.empty(), o);
 			run(found, false);
+		} break;
+		case 0x71:   // FUJI line: a command for FujiNet servers
+		case 0x72: { // FUJI: is the result ready?
+			std::string q, o;
+			for (size_t i = 6; i < r.size() && r[i]; i++) q += (char)(r[i] & 127);
+			int flag = !fuji ? 0 : f == 0x71 ? fuji->command(q, o) : fuji->poll(o);
+			if (!fuji) o = "FujiNet jest wylaczony.\r\n";
+			sendText((uint8_t)flag, o);
+			if (flag == Fuji::START) run(fuji->take(), false);
 		} break;
 		case 0x68:
 			// CP/J 2.23: [7] = FF is the directory semaphore ([6]: 0 = take, FF = release), otherwise [6,7] = last block, [8] = disk.
@@ -214,6 +226,7 @@ public:
 	std::function<bool(const Bytes &, Bytes &)> unknown;
 	std::function<std::string(const std::string &, Tape &)> findTape;
 	std::unique_ptr<Disk> disks[2];
+	std::unique_ptr<Fuji> fuji;
 	Bytes ccp, ccp23;
 	bool v23 = false, trace = false;
 	void receive(uint8_t c) {
@@ -240,7 +253,7 @@ public:
 		r.push_back(c);
 		if (r.size() == 1) needed = c == 5 || c == 6 || c == 8 || c == 0x0D ? 4 : c == 0x0F ? 0 : 24;
 		if (r[0] == 0x0F && r.size() == 3) needed = 4 + (r[1] | r[2] << 8);
-		if (r.size() == 6 && needed == 24 && r[5] == 0x70) needed = 71; // 64 characters of text
+		if (r.size() == 6 && needed == 24 && r[5] >= 0x70 && r[5] <= 0x72) needed = 71; // 64 characters of text
 		if (needed && r.size() == needed) {
 			inFrame = false;
 			frameDone();

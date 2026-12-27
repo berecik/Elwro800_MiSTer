@@ -13,6 +13,8 @@ module elwro800 #(parameter UART = 243)
 	input             kbd_original,          // keyboard layout: 0 = IBM PC, 1 = original
 	input             zx_vectors,            // IM 2 vectors from the ROM as on the ZX Spectrum
 	input       [5:0] net_number,            // JUNET computer number
+	input             text_allowed,          // terminal screen: 31 kHz, not for every monitor
+	input             pipe_on,               // ports A0-A5: FujiNet and terminal
 	// tape deck: TAP or TZX file
 	input             tape_load, tape_we, tape_tzx,    // file download, byte write, file type
 	input      [24:0] tape_addr,
@@ -37,6 +39,9 @@ module elwro800 #(parameter UART = 243)
 	output      [1:0] motors,
 	output      [7:0] r, g, b,
 	output            hblank, vblank, hsync, vsync,
+	output            text_on,                           // terminal screen instead of the Elwro picture
+	output            text_ce, text_hs, text_vs, text_de,
+	output      [7:0] text_r, text_g, text_b,
 	output reg        speaker, mic
 );
 wire [15:0] a;
@@ -73,6 +78,7 @@ reg [2:0] border;
 wire rom_bas0, rom_boot, rom_bas1, ram;
 memory_map mem_map(.*);
 wire p_fe, p_f7, p_8255, p_fdc, p_8251, p_f1;
+wire p_pipe = pipe_on && a[7:3] == 5'b10100;    // A0-A7: not used by the original computer
 port_map io_map(.a(a[7:0]), .fe(p_fe), .f7(p_f7), .c8255(p_8255), .fdc(p_fdc), .c8251(p_8251), .f1(p_f1));
 
 wire [7:0] ram_do, rom_do, v_data;
@@ -119,7 +125,7 @@ function [9:0] joy_to_keys(input [1:0] mode, input [4:0] j);    // {row 0,9,8,7,
 	endcase
 endfunction
 wire [9:0] joy_keys = joy_to_keys(joy_mode1, joy1) | joy_to_keys(joy_mode2, joy2);
-keyboard keyboard(.clk, .reset, .ps2_key, .original(kbd_original), .cpj(reloc), .int_n, .help(help_on), .a, .joy_r3(joy_keys[4:0]), .joy_r4(joy_keys[9:5]), .data(kbd_data));
+keyboard keyboard(.clk, .reset(reset | text_on), .ps2_key, .original(kbd_original), .cpj(reloc), .int_n, .help(help_on), .a, .joy_r3(joy_keys[4:0]), .joy_r4(joy_keys[9:5]), .data(kbd_data));
 
 always @* begin
 	cpu_di = 8'hFF;
@@ -129,6 +135,7 @@ always @* begin
 		else if (p_8255) cpu_di = (a[1:0] == 3) ? {3'b000, kempston} : (a[1:0] == 1) ? 8'h01 : 8'h00;
 		else if (p_fdc)  cpu_di = fdc_do;
 		else if (p_8251) cpu_di = net_do;
+		else if (p_pipe) cpu_di = pipe_do;
 	end
 	else if (!mreq_n)    cpu_di = (reloc && f7q1 && !boot && !m1_n && a == 16'h0066) ? 8'hDF : zx_vector ? 8'hFF : tape_en ? tape_do : ram ? ram_do : rom_do;
 end
@@ -151,10 +158,15 @@ u765 #(20'd3500) fdc
 	.img_mounted, .img_wp, .img_size, .sd_lba, .sd_rd, .sd_wr, .sd_ack, .sd_buff_addr, .sd_buff_dout, .sd_buff_din, .sd_buff_wr
 );
 
-wire [7:0] net_do;
+wire [7:0] net_do, pipe_do, rx_byte;
+wire       term_on, screen_we, text_enable;
+assign     text_on = text_enable & text_allowed;
+textscreen textscreen(.clk, .reset(reset | ~term_on), .we(screen_we), .data(rx_byte), .enable(text_enable), .ce_pix(text_ce), .r(text_r), .g(text_g), .b(text_b), .hsync(text_hs), .vsync(text_vs), .de(text_de));
 junet #(.UART(UART)) junet
 (
 	.clk, .ce(ce_cpu_p), .reset, .cs(p_8251 & ~iorq_n & m1_n), .rd(~rd_n), .wr(~wr_n), .a0(a[0]), .din(cpu_do), .dout(net_do),
+	.pipe_cs(p_pipe & ~iorq_n & m1_n), .pipe_a(a[2:0]), .pipe_dout(pipe_do),
+	.term_on, .screen_we, .rx_byte, .ps2_key, .text_on,
 	.rxd(net_rx), .txd(net_tx), .active_led(net_led),
 	.tape_load(net_load), .tape_we(net_we), .tape_tzx(net_tzx), .tape_auto(net_auto), .tape_addr(net_addr), .tape_data(net_data),
 	.snap, .snap_we, .snap_start, .cpu_restart

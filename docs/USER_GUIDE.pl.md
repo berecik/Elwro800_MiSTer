@@ -41,6 +41,8 @@ Otwiera je F12.
 | Joystick 1 / 2 | Kempston, Sinclair 6-0, Sinclair 1-5, Cursor (klawisze kursora) |
 | Spectrum interrupts | przerwania jak w Spectrum: wiele dem wymaga `Yes`; `No` działa dokładnie tak jak prawdziwe Elwro |
 | JUNET number | numer w sieci; dla katalogów z karty SD zostaw 1 |
+| FujiNet and terminal | dodane porty dla FujiNet i `TERM`; `No` działa dokładnie tak jak prawdziwe Elwro |
+| Terminal screen | co widać po `TERM`: terminal 80x25 albo obraz Elwro (dla telewizora 15 kHz) |
 | Reset | uruchamia komputer od nowa |
 
 Ustawienia zostają na stałe, jeśli zapiszesz je w menu systemowym MiSTera.
@@ -64,7 +66,7 @@ Ustawienia zostają na stałe, jeśli zapiszesz je w menu systemowym MiSTera.
 
 Rdzeń ma dwa układy klawiatury:
 
-- **IBM PC** (domyślny): klawisz daje znak, który jest na nim napisany.
+- **IBM PC** (domyślny): klawisz daje znak, który jest na nim napisany, także na bloku numerycznym.
 - **Oryginalny:** klawisze leżą tak jak w Elwro, prawy Shift to SYMBOL SHIFT, a blok numeryczny 0-8 daje Ę Ó Ś Ł Ź Ń Ą Ć Ż.
 
 ## BASIC
@@ -127,6 +129,16 @@ Ctrl+C wraca do systemu, Ctrl+S zatrzymuje i wznawia wypisywanie, a Ctrl+P włą
 Pliki kopiuje PIP: `PIP B:=A:*.TXT` kopiuje wszystkie pliki TXT z A: na B:, a `PIP NOWY.TXT=STARY.TXT` robi kopię na tym samym dysku.
 
 Jeśli na A: jest plik `AUTOEXEC.BAT`, jego polecenia wykonują się po starcie CP/J z dyskietki.
+
+### Wygodny ekran tekstowy i internet
+
+Potrzebna jest sieć zainstalowana poleceniem `elwro800_network` z menu Scripts ([szczegóły](JUNET.pl.md)).
+
+| Polecenie | Działanie |
+|---|---|
+| `TERM`, `TERM 0` | duży ekran tekstowy 80x25 w 16 kolorach i powrót; F11 przełącza obraz |
+| `FUJI` | wyszukuje, pobiera i uruchamia programy Spectrum z serwerów FujiNet (TNFS) |
+| `SPEC` | uruchamia programy Spectrum z karty SD |
 
 ## Programy na dysku systemowym
 

@@ -37,6 +37,8 @@ localparam CONF_STR = {
 	"O[13:12],Joystick 2,Sinclair 6-0,Sinclair 1-5,Cursor,Kempston;",
 	"-;",
 	"O[20],Spectrum interrupts,Yes,No;",
+	"O[21],FujiNet and terminal,Yes,No;",
+	"O[22],Terminal screen,80x25 (31 kHz),Elwro picture;",
 	"O[9:6],JUNET number,1 (SD card folders),2 (teacher),3,4,5,6,7,8,9,10,11,12,13,14,15,16;",
 	"-;",
 	"R[0],Reset;",
@@ -95,13 +97,14 @@ elwro800 elwro
 	.clk(clk_sys), .reset(reset), .ce_pix(ce_pix), .ce_cpu_p(ce_cpu_p), .ce_cpu_n(ce_cpu_n),
 	.rom_we(rom & ioctl_wr & !ioctl_addr[26:15]), .rom_addr(ioctl_addr[14:0]), .rom_data(ioctl_dout),
 	.ps2_key(ps2_key), .joy1(joystick_0[4:0]), .joy2(joystick_1[4:0]), .joy_mode1(status[11:10]), .joy_mode2(status[13:12] + 2'd1),
-	.kbd_original(status[14]), .zx_vectors(~status[20]), .net_number({2'd0, status[9:6]} + 6'd1),
+	.kbd_original(status[14]), .zx_vectors(~status[20]), .pipe_on(~status[21]), .text_allowed(~status[22]), .net_number({2'd0, status[9:6]} + 6'd1),
 	.tape_load(ioctl_download & tape_file), .tape_we(ioctl_wr & tape_file), .tape_tzx(ioctl_index[6]), .tape_addr(ioctl_addr[24:0]), .tape_data(ioctl_dout),
 	.tape_start(status[17]), .tape_prev(status[18]), .tape_next(status[19]), .tape_fast(~status[16]),
 	.net_rx(UART_RXD), .net_tx(UART_TXD), .net_led(net_led),
 	.tape_playing(tape_playing), .tape_sound(tape_sound), .tape_too_big(tape_too_big),
 	.img_mounted(img_mounted), .img_wp(img_readonly), .img_size(img_size[31:0]), .sd_lba(sd_lba), .sd_rd(sd_rd), .sd_wr(sd_wr), .sd_ack(|sd_ack),
 	.sd_buff_addr(sd_buff_addr[8:0]), .sd_buff_dout(sd_buff_dout), .sd_buff_din(sd_buff_din), .sd_buff_wr(sd_buff_wr), .motors(motors),
+	.text_on, .text_ce, .text_hs, .text_vs, .text_de, .text_r, .text_g, .text_b,
 	.r(r), .g(g), .b(b), .hblank(hblank), .vblank(vblank), .hsync(hsync), .vsync(vsync), .speaker(speaker), .mic(mic)
 );
 
@@ -115,15 +118,20 @@ assign VIDEO_ARX  = (!ar) ? 12'd4 : (ar - 1'd1);
 assign VIDEO_ARY  = (!ar) ? 12'd3 : 12'd0;
 assign CLK_VIDEO  = clk_sys;
 wire [2:0] filter = status[5:3];
-assign VGA_SL = filter > 1 ? filter[1:0] - 1'd1 : 2'd0;
+assign VGA_SL = filter > 1 && !text_on ? filter[1:0] - 1'd1 : 2'd0;
 
 video_mixer #(.LINE_LENGTH(360), .GAMMA(1)) video_mixer
 (
-	.CLK_VIDEO(CLK_VIDEO), .CE_PIXEL(CE_PIXEL), .ce_pix(ce_pix),
+	.CLK_VIDEO(CLK_VIDEO), .CE_PIXEL(mix_ce), .ce_pix(ce_pix),
 	.scandoubler(filter != 0 || forced_scandoubler), .hq2x(filter == 1), .gamma_bus(gamma_bus),
 	.R(r), .G(g), .B(b),
 	.HSync(hsync), .VSync(vsync), .HBlank(hblank), .VBlank(vblank),
 	.HDMI_FREEZE(1'b0), .freeze_sync(),
-	.VGA_R(VGA_R), .VGA_G(VGA_G), .VGA_B(VGA_B), .VGA_VS(VGA_VS), .VGA_HS(VGA_HS), .VGA_DE(VGA_DE)
+	.VGA_R(mix_r), .VGA_G(mix_g), .VGA_B(mix_b), .VGA_VS(mix_vs), .VGA_HS(mix_hs), .VGA_DE(mix_de)
 );
+// the terminal screen (640x416, 31 kHz) goes to the output without the scandoubler
+wire       text_on, text_ce, text_hs, text_vs, text_de, mix_ce, mix_vs, mix_hs, mix_de;
+wire [7:0] text_r, text_g, text_b, mix_r, mix_g, mix_b;
+assign CE_PIXEL = text_on ? text_ce : mix_ce;
+assign {VGA_R, VGA_G, VGA_B, VGA_VS, VGA_HS, VGA_DE} = text_on ? {text_r, text_g, text_b, text_vs, text_hs, text_de} : {mix_r, mix_g, mix_b, mix_vs, mix_hs, mix_de};
 endmodule

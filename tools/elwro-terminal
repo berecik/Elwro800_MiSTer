@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+# elwro-terminal [host] [port]: terminal for the CP/J console of the Elwro 800 (start TERM in CP/J). Works on Linux and macOS.
+# It waits until TERM is active and connects again by itself. Ctrl+] ends it. Default: mister 2323.
+import os, select, socket, sys, termios, time, tty
+
+HOST = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ELWRO", "mister")
+PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 2323
+QUIT = b"\x1d"
+
+
+def telnet(data, state):
+    """Removes the telnet commands (IAC); state holds an unfinished one."""
+    data, out, i = state[0] + data, bytearray(), 0
+    state[0] = b""
+    while i < len(data):
+        if data[i] != 255:
+            out.append(data[i])
+            i += 1
+        elif i + 1 < len(data) and data[i + 1] == 255:
+            out.append(255)
+            i += 2
+        elif i + 2 < len(data):
+            i += 3
+        else:
+            state[0] = data[i:]
+            break
+    return bytes(out)
+
+
+def session(s):
+    """True = the connection ended, False = the user ended the program."""
+    state = [b""]
+    while True:
+        r, _, _ = select.select([s, 0], [], [])
+        if 0 in r:
+            k = os.read(0, 4096)
+            if not k or QUIT in k:
+                return False
+            s.sendall(k.replace(b"\xff", b"\xff\xff"))
+        if s in r:
+            try:
+                d = s.recv(65536)
+            except ConnectionError:
+                d = b""
+            if not d:
+                return True
+            os.write(1, telnet(d, state))
+
+
+def main():
+    if not sys.stdin.isatty():
+        sys.exit("elwro-terminal: run it in a terminal window")
+    old = termios.tcgetattr(0)
+    os.write(1, b"\033]0;Elwro 800 Junior - CP/J\007\033[8;25;80t")  # title and window size, if the terminal allows it
+    waiting = False
+    try:
+        tty.setraw(0)
+        while True:
+            try:
+                s = socket.create_connection((HOST, PORT), 3)
+            except OSError as e:
+                if not waiting:
+                    os.write(1, ("\r\nCzekam na TERM w CP/J (%s:%d, %s). Ctrl+] = koniec\r\n" % (HOST, PORT, e.strerror or e)).encode())
+                waiting = True
+                if select.select([0], [], [], 1)[0] and QUIT in os.read(0, 4096):
+                    return
+                continue
+            waiting = False
+            s.settimeout(None)
+            s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            with s:
+                if not session(s):
+                    return
+            time.sleep(0.5)
+    finally:
+        termios.tcsetattr(0, termios.TCSADRAIN, old)
+        os.write(1, b"\033[0m\033[?25h\r\n")
+
+
+main()

@@ -18,7 +18,7 @@ system CP/J (krewny CP/M 2.2) i szkolna sieć JUNET.
 | Własne dyski CP/J | [Własne dyski](docs/DISKS.pl.md) | [DISKS](docs/DISKS.md) |
 | Plan projektu i znane ograniczenia | [Plan](docs/PLAN.pl.md) | [PLAN](docs/PLAN.md) |
 
-## Stan (26 grudnia 2026)
+## Stan (27 grudnia 2026)
 
 | Funkcja | Stan |
 |---|---|
@@ -28,6 +28,8 @@ system CP/J (krewny CP/M 2.2) i szkolna sieć JUNET.
 | Taśmy (TAP, TZX) | wczytują się; zapisu nie ma |
 | JUNET: katalogi z karty SD jako dyski CP/J | działa, odczyt i zapis |
 | Taśmy i migawki ZX Spectrum 48K z karty SD (`SPEC`) | działa; na prawdziwym MiSTerze ruszają prawie wszystkie z 388 sprawdzonych dem |
+| FujiNet: serwery plików (`FUJI`), internet dla programów CP/M (`WEBGET`) | działa |
+| `TERM`: kolorowy terminal 80x25 dla CP/J, także przez sieć | działa |
 | Brzęczyk i dźwięk taśmy | sprawdzone tylko w symulacji |
 
 Moduł SDRAM nie jest potrzebny.
@@ -104,7 +106,7 @@ Jeśli masz własne zrzuty ROM-ów, połącz trzy części po 8 KB w tej kolejno
 |---|---|
 | Rdzeń | Quartus 17.0.2, projekt `Elwro800.qpf`, albo `tools/compile.sh` z Dockerem |
 | `junetd` (statyczny program ARM) i `SPEC.COM` | `junet/build.sh` i `junet/build_spec.sh`, oba z Dockerem; gotowe pliki są w `junet/bin/` |
-| Symulator | `sim/`, wymaga Verilatora i GHDL |
+| Symulator | `sim/`, wymaga Verilatora i GHDL; `sim/run_tests.py` to test całości (foldery podaj w `ROMS` i `DISKS`) |
 
 ## Autorzy i źródła
 
@@ -120,3 +122,6 @@ Jeśli masz własne zrzuty ROM-ów, połącz trzy części po 8 KB w tej kolejno
 
 GPL 3.0 lub nowsza, zobacz [LICENSE](LICENSE). Niektóre części mają własne informacje o prawach. Pierwsze wydanie (2026-12-25)
 opublikowano na licencji GPL 2.0 lub nowszej.
+
+Krój terminala to Terminus Font 4.20, (C) 2006 Dimitar Toshkov Zhekov (GPL 2.0 lub nowsza). `junet/bin/fujinet.tar.gz` to [FujiNet](https://github.com/FujiNetWIFI/fujinet-firmware)
+(GPL 3.0); licencja, wersja źródeł i plik budowania są w archiwum.

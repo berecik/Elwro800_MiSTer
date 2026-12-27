@@ -2,6 +2,7 @@
 // Usage: junetd [-v] port folderA folderB system224 system223 [tape folder...]   (port: /dev/ttyS1, 230400 baud)
 // It runs while the Elwro800 core is loaded; junetd_watcher.sh starts it.
 #include "network.h"
+#include "pipes.h"
 #include <cerrno>
 #include <csignal>
 #include <fcntl.h>
@@ -76,6 +77,8 @@ int main(int argc, char **argv) {
 	if (s.ccp.size() != 0x1700) fprintf(stderr, "brak lub zly plik systemu: %s\n", argv[i + 3]);
 	s.ccp23 = loadFile(argv[i + 4], 0x1600);
 	if (s.ccp23.size() != 0x1600) fprintf(stderr, "brak lub zly plik systemu: %s\n", argv[i + 4]);
+	s.fuji = std::make_unique<Fuji>(); // FUJI.COM: files go to disk B:, the server list is next to its folder
+	s.fuji->setup(argv[i + 2], fs::path(argv[i + 2]).parent_path() / "fujinet.txt");
 	// tapes for SPEC.COM: the given folders (with subfolders, read once in the background) and the files on disks A: and B:
 	TapeIndex ta;
 	{
@@ -92,10 +95,18 @@ int main(int argc, char **argv) {
 	struct sigaction u{};
 	u.sa_handler = [](int) { startRequest = 1; };
 	sigaction(SIGUSR1, &u, nullptr);
+	// FujiNet and terminal ports of the core. Variables: FUJINET_PORT, TERMINAL_PORT (0 = off)
+	auto port = [](const char *name, int normal) { const char *v = getenv(name); return v ? atoi(v) : normal; };
+	Pipes pipes;
+	pipes.send = s.send;
+	pipes.junet = [&s](uint8_t c) { s.receive(c); };
+	pipes.fujiPort = port("FUJINET_PORT", 1985);
+	pipes.termPort = port("TERMINAL_PORT", 2323);
 	uint8_t b[256];
 	while (!quit) {
-		pollfd p{ f, POLLIN, 0 };
-		int n = poll(&p, 1, 1000);
+		std::vector<pollfd> p{ { f, POLLIN, 0 } };
+		pipes.addPolls(p);
+		int n = poll(p.data(), p.size(), pipes.timeout());
 		if (n < 0 && errno != EINTR) break;
 		if (startRequest) {
 			startRequest = 0;
@@ -107,11 +118,12 @@ int main(int argc, char **argv) {
 				s.run(t, true);
 			}
 		}
-		if (n > 0) {
+		if (n > 0 && p[0].revents) {
 			ssize_t k = read(f, b, sizeof b);
 			if (k <= 0 && errno != EINTR) break;
-			for (ssize_t j = 0; j < k; j++) s.receive(b[j]);
+			for (ssize_t j = 0; j < k; j++) pipes.receive(b[j]);
 		}
+		pipes.step();
 	}
 	s.commit();
 	return 0;

@@ -15,8 +15,12 @@ State on 26 December 2026. "Works" means checked on a real MiSTer unless the tab
 | 6 | JUNET, writing, and ZX Spectrum programs (`SPEC`) | works, snapshots included |
 | 7 | Extras: 7/14 MHz, AY sound, Timex graphics, 804 Junior PC, printer to a file | not started; each would be off by default |
 | 8 | Release: installation scripts, downloader database, documentation in two languages | done |
+| 9 | FujiNet file servers in CP/J (`FUJI`) | works: lists, downloads, starting tapes |
+| 10 | FujiNet for CP/M programs, 80x25 terminal (`TERM`) | works on the MiSTer: web pages, both CP/J versions, remote terminal |
 
-An idea for later: two MiSTers, or a MiSTer and an emulator, in one JUNET network over a LAN.
+A second computer in the same core, with 4 MB, CP/M 3.1 and full Spectrum compatibility: see the [Elwro 800 Senior plan](SENIOR.md).
+
+Ideas for later: two MiSTers, or a MiSTer and an emulator, in one JUNET network over a LAN.
 
 ## Where the parts come from
 

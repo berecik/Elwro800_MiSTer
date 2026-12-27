@@ -48,3 +48,6 @@ sim/obj_maps/
 sim/obj_trace/
 sim/gen/
 sim/rtl
+sim/results/
+sim/obj_text/
+__pycache__/

@@ -1,0 +1,6 @@
+# Serwery FujiNet (TNFS) dla programu FUJI w CP/J: adres, odstep, opis. Mozna dopisac wlasne (najwyzej 12).
+tnfs.markround.com   ZX Spectrum: gry, dema, pisma
+vexed4.alioth.net    ZX Spectrum: Spectranet
+apps.irata.online    rozne komputery, PLATO
+tnfs.fujinet.online  FujiNet, rozne komputery
+fujinet.pl           polski serwer, Atari

@@ -42,6 +42,11 @@ always @* begin
 		'h001: `T(CS, 4, 1);  // F9 GRAPHICS
 		default: ;
 	endcase
+	if (!original && !alt) case (k)
+		'h079: `T(CS, 0, 7);  // keypad +
+		'h07C: `T(CS, 0, 5);  // keypad *
+		default: ;
+	endcase
 	if (!original && !alt && shift) case (k)
 		'h016: `T(CY, 3, 0);    // !
 		'h01E: `T(NONE, 3, 7);  // @

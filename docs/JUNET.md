@@ -39,7 +39,7 @@ The system disk keeps the originals: do not copy these two from it. The changes 
 | `A:` | `Siec/Dysk A` | read only |
 | `B:` | `Siec/Dysk B` | read and write |
 
-After installation `A:` holds `SPEC.COM`, `GSJ.COM` and `NOGSJ.COM`. To have the CP/J tools there, unpack the system disk on a PC and copy the files to `Dysk A`
+After installation `A:` holds `SPEC.COM`, `FUJI.COM`, `TERM.COM`, `WEBGET.COM`, `GSJ.COM` and `NOGSJ.COM`. To have the CP/J tools there, unpack the system disk on a PC and copy the files to `Dysk A`
 (over Samba or FTP, for example):
 
     python3 tools/cpj.py "CP-J 2.23 - system i narzedzia.dsk" folder
@@ -72,6 +72,64 @@ After installation `A:` holds `SPEC.COM`, `GSJ.COM` and `NOGSJ.COM`. To have the
 
     echo /media/fat/games/Spectrum/game.tap > /tmp/elwro-start; killall -USR1 junetd
 
+## FujiNet servers: FUJI
+
+`FUJI` opens the file servers used by FujiNet (TNFS) from CP/J. It needs the MiSTer connected to the internet.
+
+    A>FUJI                  list of servers
+    A>FUJI 1                opens number 1 of the last list: a server, a folder or a file
+    A>FUJI MANIC            searches the open folder
+    A>FUJI G 3              saves file 3 on B:
+    A>FUJI //HOST.NAME      any other TNFS server
+
+- A ZX Spectrum tape or 48K snapshot (marked with `*`) starts at once, as with `SPEC`. Any other file is saved on `B:`, never over an existing
+  file; press Ctrl+C or type `DIR` to see it. `FUJI G number` saves tapes too.
+- `FUJI +` shows the next page, `FUJI .` the whole folder, `FUJI ..` the folder above, `FUJI ?` a help page (in Polish).
+- Limits: 700 KB for a saved file, 256 KB for a tape, 5000 names in a folder, 12 servers on the list.
+- The list of servers is `Siec/fujinet.txt` on the SD card: one address and a description per line. You can change it; the installer keeps
+  your version.
+- TNFS has no encryption and no passwords here, and the files come from other people's servers.
+
+This is only the file server part of FujiNet. Disk images and programs made for FujiNet on other computers do not work on the Elwro.
+
+## Terminal for CP/J: TERM
+
+![Terminal](img/term.png)
+
+`TERM` moves the CP/J console from the graphics screen to a real terminal. The core then shows 80x25 characters with 16 colors and a status line, and
+the keyboard works like that of a PC.
+
+    A>TERM                  text and keys go through the terminal
+    A>TERM 2                the text is also written on the Elwro screen
+    A>TERM 0                back to the Elwro screen
+
+It also works when CP/J was started from an ordinary floppy, but `junetd` must be installed.
+
+| Key | What it does |
+|---|---|
+| F11 | shows the Elwro picture, and the terminal again |
+| Shift+Page Up, Shift+Page Down | history (2000 lines) |
+| right Alt + letter | Polish letter |
+| arrows, Ctrl+arrows, Page Up/Down, Home, End, Insert, Delete | WordStar codes |
+
+- The CP/J screen codes (a part of VT52) and ANSI/VT100 codes both work, so programs can be set up for an ANSI terminal with 80x24 characters.
+- Programs that draw on the screen by themselves (VEDIT, VCALC, GSJ, FILEKIT) still use the Elwro picture: press F11.
+- The terminal picture is 640x416 at 31 kHz, for HDMI and VGA monitors. For a 15 kHz television choose "Terminal screen: Elwro picture" in the core menu
+  and use a terminal on another computer.
+
+**On another computer**, at the same time: `tools/elwro-terminal ADDRESS` (Linux and macOS, Python 3) or `telnet ADDRESS 2323`. The status line shows the
+address. The connection has no password and no encryption. It is open only while `TERM` is active; use it in a home network only.
+
+## CP/M programs for FujiNet
+
+The core has the ports of the FujiNet S-100 card (A0-A3), so CP/M programs built with the official
+[fujinet-lib](https://github.com/FujiNetWIFI/fujinet-lib) (`s100-cpm`) find FujiNet by themselves: web pages, TCP and UDP connections, JSON and more.
+
+- `elwro800_network` installs the FujiNet program in `Siec/FujiNet`; it starts together with `junetd`. Its settings page is `http://ADDRESS:8000`:
+  it has no password, so use it in a home network only.
+- `WEBGET http://host/path` is an example: it shows a page from the internet. Write `^` before a capital letter of the address (`^README`). Source: `junet/examples/webget.c`.
+- The core menu option "FujiNet and terminal" switches the ports off.
+
 ## Problems
 
 | What you see | What to do |
@@ -90,8 +148,11 @@ After installation `A:` holds `SPEC.COM`, `GSJ.COM` and `NOGSJ.COM`. To have the
   top of that file.
 - `junet/network.h`: the teacher's protocol, `junet/disk.h`: a folder as a CP/M disk, `junet/junetd.cpp`: the program.
 - `junet/junetd_watcher.sh`: runs `junetd` while the Elwro800 core is loaded (started from `/media/fat/linux/user-startup.sh`).
-- `junet/tapes.h`: tape list and search, `junet/spec.asm`: `SPEC.COM` (`junet/build_spec.sh`).
-- `junet/build.sh`: builds for ARM; `junet/test_disk.cpp`, `junet/test_write.cpp`: tests that run on a PC.
+- `junet/tapes.h`: tape list and search, `junet/spec.asm`: `SPEC.COM` and `FUJI.COM` (`junet/build_spec.sh`).
+- `junet/tnfs.h`: the TNFS client, `junet/fuji.h`: the `FUJI` commands. The network work runs in the background, because the bridge waits only 1.2 s
+  for a reply; until then `FUJI.COM` keeps asking.
+- `junet/build.sh`: builds for ARM; `junet/test_disk.cpp`, `junet/test_write.cpp`,
+  `junet/test_fuji.cpp`: tests that run on a PC.
 
 ## The link
 
@@ -124,6 +185,7 @@ After installation `A:` holds `SPEC.COM`, `GSJ.COM` and `NOGSJ.COM`. To have the
 | 66 / 67 | OPEN / CLOSE |
 | 68 | allocate a free block (0 = disk full); in CP/J 2.23 also locks the directory, and the disk is in field `[8]` |
 | 70 | the `SPEC` program: 64 characters of the query from `[6]`; the reply is an `0F` frame: start flag and text ending with `$` |
+| 71 / 72 | the `FUJI` program: a command / "is it ready?"; frames as in 70, flag 2 = not ready yet, ask again with 72 |
 
 Replies: `0D` accepted, `06` go on, `05` repeat, `0F` data, `08` end with status.
 Field `[6]` is the disk, `[9]` the track, `[10]` the sector (from 1), `[11,12]` the address.

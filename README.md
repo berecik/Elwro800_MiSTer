@@ -18,7 +18,7 @@ ZX Spectrum, the CP/J disk system (a relative of CP/M 2.2) and the JUNET school 
 | Making your own CP/J disks | [DISKS](docs/DISKS.md) | [Własne dyski](docs/DISKS.pl.md) |
 | Project plan and known limits | [PLAN](docs/PLAN.md) | [Plan](docs/PLAN.pl.md) |
 
-## Status (26 December 2026)
+## Status (27 December 2026)
 
 | Feature | State |
 |---|---|
@@ -28,6 +28,8 @@ ZX Spectrum, the CP/J disk system (a relative of CP/M 2.2) and the JUNET school 
 | Tapes (TAP, TZX) | load; saving is not supported |
 | JUNET: SD card folders as CP/J disks | works, reading and writing |
 | ZX Spectrum 48K tapes and snapshots from the SD card (`SPEC`) | works; almost all of 388 demos tried on a real MiSTer run |
+| FujiNet: file servers (`FUJI`), internet for CP/M programs (`WEBGET`) | works |
+| `TERM`: 80x25 color terminal for CP/J, also over the network | works |
 | Beeper and tape sound | checked only in simulation |
 
 The core needs no SDRAM module.
@@ -106,7 +108,7 @@ The core menu is in English; the messages of the computer are in Polish, as on t
 |---|---|
 | Core | Quartus 17.0.2, project `Elwro800.qpf`, or `tools/compile.sh` with Docker |
 | `junetd` (static ARM program) and `SPEC.COM` | `junet/build.sh` and `junet/build_spec.sh`, both with Docker; ready files are in `junet/bin/` |
-| Simulator | `sim/`, needs Verilator and GHDL |
+| Simulator | `sim/`, needs Verilator and GHDL; `sim/run_tests.py` is the regression test (set `ROMS` and `DISKS` to your folders) |
 
 ## Credits
 
@@ -122,3 +124,6 @@ The core menu is in English; the messages of the computer are in Polish, as on t
 
 GPL-3.0 or later, see [LICENSE](LICENSE). Some parts carry their own notices. The first release (2026-12-25) was published under GPL-2.0
 or later.
+
+The terminal font is the Terminus Font 4.20, (C) 2006 Dimitar Toshkov Zhekov (GPL-2.0 or later). `junet/bin/fujinet.tar.gz` is [FujiNet](https://github.com/FujiNetWIFI/fujinet-firmware)
+(GPL-3.0); its license, source revision and build file are in the archive.

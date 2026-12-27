@@ -1,6 +1,9 @@
 ; SPEC.COM: starts a ZX Spectrum program from a tape on the SD card (JUNET network, junetd program).
 ; It sends the command line to junetd (function 70h), prints the reply and, when its flag is 1, switches the computer
 ; to BASIC. junetd puts the tape into the tape deck, and the core itself runs LOAD "". Build: junet/build_spec.sh
+; The same source with FUJI = 1 gives FUJI.COM (FujiNet servers, function 71h). Its flag 2 means "not ready yet":
+; the program prints the text, waits and asks again (function 72h). Ctrl+C or Esc stops asking.
+FUJI	=	0
 	.area	CODE (ABS)
 	.org	0x100
 DATA	=	0xBE
@@ -114,7 +117,33 @@ rx_loop:
 	call	5
 	ld	a,(reply)
 	dec	a
+	.if	FUJI
+	jr	z,start
+	dec	a
 	jp	nz,0
+	ld	a,#0x72
+	ld	(frame+5),a
+	ld	b,#12		; about 0.25 s
+pause:	push	bc
+	ld	bc,#2800
+pause1:	dec	bc
+	ld	a,b
+	or	c
+	jr	nz,pause1
+	pop	bc
+	djnz	pause
+	ld	e,#0xFF		; a key?
+	ld	c,#6
+	call	5
+	cp	#3
+	jp	z,0
+	cp	#27
+	jp	z,0
+	jp	send
+start:
+	.else
+	jp	nz,0
+	.endif
 	; switch to BASIC: the code must be in RAM that is visible in both modes
 	di
 	ld	hl,#stub
@@ -154,7 +183,7 @@ rx_ok:	in	a,(DATA)
 	or	a
 	ret
 setup:	.db	0,0,0,0x40,0x1C,0x80,0x88
-frame:	.db	2,1,0x0E,0,0,0x70
+frame:	.db	2,1,0x0E,0,0,0x70+FUJI
 	.ds	64
 error:	.ascii	"Nie ma polaczenia z siecia (junetd)."
 	.db	13,10,0x24

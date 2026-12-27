@@ -15,8 +15,12 @@ Stan na 26 grudnia 2026. „Działa" znaczy: sprawdzone na prawdziwym MiSTerze, 
 | 6 | JUNET, zapis, oraz programy ZX Spectrum (`SPEC`) | działa, także migawki |
 | 7 | Dodatki: 7/14 MHz, dźwięk AY, grafika Timexa, 804 Junior PC, drukarka do pliku | niezaczęte; każdy byłby domyślnie wyłączony |
 | 8 | Wydanie: skrypty instalacyjne, baza dla downloadera, dokumentacja w dwóch językach | gotowe |
+| 9 | Serwery plików FujiNet w CP/J (`FUJI`) | działa: listy, pobieranie, uruchamianie taśm |
+| 10 | FujiNet dla programów CP/M, terminal 80x25 (`TERM`) | działa na MiSTerze: strony WWW, obie wersje CP/J, zdalny terminal |
 
-Pomysł na później: dwa MiSTery albo MiSTer i emulator w jednej sieci JUNET przez LAN.
+Drugi komputer w tym samym rdzeniu, z 4 MB, CP/M 3.1 i pełną zgodnością ze Spectrum: zobacz [plan Elwro 800 Senior](SENIOR.pl.md).
+
+Pomysły na później: dwa MiSTery albo MiSTer i emulator w jednej sieci JUNET przez LAN.
 
 ## Skąd pochodzą części
 

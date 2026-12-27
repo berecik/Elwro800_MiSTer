@@ -39,7 +39,7 @@ i `tools/fix_cpj224.py`.
 | `A:` | `Siec/Dysk A` | tylko odczyt |
 | `B:` | `Siec/Dysk B` | odczyt i zapis |
 
-Po instalacji na `A:` są `SPEC.COM`, `GSJ.COM` i `NOGSJ.COM`. Aby mieć tam narzędzia CP/J, wypakuj na komputerze dysk systemowy i skopiuj pliki do
+Po instalacji na `A:` są `SPEC.COM`, `FUJI.COM`, `TERM.COM`, `WEBGET.COM`, `GSJ.COM` i `NOGSJ.COM`. Aby mieć tam narzędzia CP/J, wypakuj na komputerze dysk systemowy i skopiuj pliki do
 `Dysk A` (na przykład przez Sambę lub FTP):
 
     python3 tools/cpj.py "CP-J 2.23 - system i narzedzia.dsk" katalog
@@ -72,6 +72,63 @@ Po instalacji na `A:` są `SPEC.COM`, `GSJ.COM` i `NOGSJ.COM`. Aby mieć tam nar
 
     echo /media/fat/games/Spectrum/gra.tap > /tmp/elwro-start; killall -USR1 junetd
 
+## Serwery FujiNet: FUJI
+
+`FUJI` otwiera z CP/J serwery plików używane przez FujiNet (TNFS). MiSTer musi być podłączony do internetu.
+
+    A>FUJI                  lista serwerów
+    A>FUJI 1                otwiera pozycję 1 ostatniej listy: serwer, katalog albo plik
+    A>FUJI MANIC            szuka w otwartym katalogu
+    A>FUJI G 3              zapisuje plik 3 na B:
+    A>FUJI //NAZWA.HOSTA    dowolny inny serwer TNFS
+
+- Taśma ZX Spectrum albo migawka 48K (z gwiazdką `*`) uruchamia się od razu, jak w `SPEC`. Każdy inny plik zapisuje się na `B:`, nigdy na
+  miejscu już istniejącego; zobaczysz go po Ctrl+C albo `DIR`. `FUJI G numer` zapisuje także taśmy.
+- `FUJI +` pokazuje następną stronę, `FUJI .` cały katalog, `FUJI ..` katalog wyżej, `FUJI ?` pomoc.
+- Ograniczenia: 700 KB na zapisywany plik, 256 KB na taśmę, 5000 nazw w katalogu, 12 serwerów na liście.
+- Lista serwerów to `Siec/fujinet.txt` na karcie SD: w każdym wierszu adres i opis. Możesz ją zmienić; instalator zostawi Twoją wersję.
+- TNFS nie ma tu szyfrowania ani haseł, a pliki pochodzą z cudzych serwerów.
+
+To tylko ta część FujiNet, która dotyczy serwerów plików. Obrazy dysków i programy FujiNet dla innych komputerów na Elwro nie działają.
+
+## Terminal dla CP/J: TERM
+
+![Terminal](img/term.png)
+
+`TERM` przenosi konsolę CP/J z ekranu graficznego do prawdziwego terminala. Rdzeń pokazuje wtedy 80x25 znaków w 16 kolorach i wiersz stanu,
+a klawiatura działa jak w zwykłym PC.
+
+    A>TERM                  tekst i klawisze idą przez terminal
+    A>TERM 2                tekst jest pisany także na ekranie Elwro
+    A>TERM 0                powrót na ekran Elwro
+
+Działa także, gdy CP/J uruchomiono ze zwykłej dyskietki, ale `junetd` musi być zainstalowany.
+
+| Klawisz | Co robi |
+|---|---|
+| F11 | pokazuje obraz Elwro i z powrotem terminal |
+| Shift+Page Up, Shift+Page Down | historia (2000 wierszy) |
+| prawy Alt + litera | polska litera |
+| strzałki, Ctrl+strzałki, Page Up/Down, Home, End, Insert, Delete | kody WordStara |
+
+- Działają kody ekranu CP/J (część VT52) i kody ANSI/VT100, więc programy można ustawić na terminal ANSI, 80x24 znaki.
+- Programy, które same rysują na ekranie (VEDIT, VCALC, GSJ, FILEKIT), nadal używają obrazu Elwro: naciśnij F11.
+- Obraz terminala ma 640x416 punktów przy 31 kHz: dla HDMI i monitorów VGA. Dla telewizora 15 kHz wybierz w menu rdzenia
+  „Terminal screen: Elwro picture" i użyj terminala na innym komputerze.
+
+**Na innym komputerze**, równocześnie: `tools/elwro-terminal ADRES` (Linux i macOS, Python 3) albo `telnet ADRES 2323`. Adres pokazuje wiersz stanu.
+Połączenie nie ma hasła ani szyfrowania. Jest otwarte tylko wtedy, gdy działa `TERM`; używaj go tylko w domowej sieci.
+
+## Programy CP/M dla FujiNet
+
+Rdzeń ma porty karty FujiNet dla S-100 (A0-A3), więc programy CP/M zbudowane z oficjalną biblioteką
+[fujinet-lib](https://github.com/FujiNetWIFI/fujinet-lib) (`s100-cpm`) same znajdują FujiNet: strony WWW, połączenia TCP i UDP, JSON i inne.
+
+- `elwro800_network` instaluje program FujiNet w `Siec/FujiNet`; uruchamia się on razem z `junetd`. Jego strona z ustawieniami:
+  `http://ADRES:8000`. Nie ma hasła, więc używaj jej tylko w domowej sieci.
+- Przykład: `WEBGET http://host/sciezka` pokazuje stronę z internetu. Przed wielką literą adresu napisz `^` (`^README`). Źródło: `junet/examples/webget.c`.
+- Porty wyłącza opcja menu rdzenia „FujiNet and terminal".
+
 ## Kłopoty
 
 | Objaw | Co zrobić |
@@ -89,8 +146,10 @@ Po instalacji na `A:` są `SPEC.COM`, `GSJ.COM` i `NOGSJ.COM`. Aby mieć tam nar
 - `rtl/junet.sv`: układ 8251 na poziomie bajtów i most do UART HPS (`/dev/ttyS1`, 230400 bodów). Lista poleceń mostu jest na początku tego pliku.
 - `junet/network.h`: protokół nauczyciela, `junet/disk.h`: katalog jako dysk CP/M, `junet/junetd.cpp`: program.
 - `junet/junetd_watcher.sh`: uruchamia `junetd`, gdy wczytany jest rdzeń Elwro800 (start z `/media/fat/linux/user-startup.sh`).
-- `junet/tapes.h`: spis i szukanie taśm, `junet/spec.asm`: program `SPEC.COM` (`junet/build_spec.sh`).
-- `junet/build.sh`: kompilacja dla ARM; `junet/test_disk.cpp`, `junet/test_write.cpp`: testy na zwykłym komputerze.
+- `junet/tapes.h`: spis i szukanie taśm, `junet/spec.asm`: programy `SPEC.COM` i `FUJI.COM` (`junet/build_spec.sh`).
+- `junet/tnfs.h`: klient TNFS, `junet/fuji.h`: polecenia `FUJI`. Praca w internecie idzie w tle, bo mostek czeka na odpowiedź tylko 1,2 s;
+  do tego czasu `FUJI.COM` ponawia pytanie.
+- `junet/build.sh`: kompilacja dla ARM; `junet/test_disk.cpp`, `junet/test_write.cpp`, `junet/test_fuji.cpp`: testy na zwykłym komputerze.
 
 ## Łącze
 
@@ -122,6 +181,7 @@ Po instalacji na `A:` są `SPEC.COM`, `GSJ.COM` i `NOGSJ.COM`. Aby mieć tam nar
 | 65 | wczytanie systemu (CCP+BDOS: 2.24 1700h bajtów pod B600, 2.23 1600h bajtów pod B800) |
 | 66 / 67 | OPEN / CLOSE |
 | 70 | program `SPEC`: 64 znaki zapytania od `[6]`; odpowiedź to ramka `0F`: flaga startu i tekst zakończony `$` |
+| 71 / 72 | program `FUJI`: polecenie / „czy gotowe?"; ramki jak w 70, flaga 2 = jeszcze nie, zapytaj ponownie przez 72 |
 | 68 | przydział wolnego bloku (0 = dysk pełny); w CP/J 2.23 także blokada katalogu, a dysk jest w polu `[8]` |
 
 Odpowiedzi: `0D` przyjęte, `06` dalej, `05` powtórz, `0F` dane, `08` koniec ze stanem.
